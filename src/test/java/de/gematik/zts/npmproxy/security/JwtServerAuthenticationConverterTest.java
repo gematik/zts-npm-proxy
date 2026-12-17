@@ -68,14 +68,13 @@ class JwtServerAuthenticationConverterTest {
 
     // Überprüfung des Ergebnisses
     StepVerifier.create(result)
-        .assertNext(
-            auth -> {
-              assertEquals(username, ((User) auth.getPrincipal()).getUsername());
-              assertEquals(
-                  packageName,
-                  ((User) auth.getPrincipal()).getAuthorities().iterator().next().getAuthority());
-              assertEquals(token, ((JwtAuthenticationToken) auth).getToken());
-            })
+        .assertNext(auth -> {
+          assertEquals(username, ((User) auth.getPrincipal()).getUsername());
+          assertEquals(
+              packageName,
+              ((User) auth.getPrincipal()).getAuthorities().iterator().next().getAuthority());
+          assertEquals(token, ((JwtAuthenticationToken) auth).getToken());
+        })
         .verifyComplete();
   }
 
@@ -88,15 +87,14 @@ class JwtServerAuthenticationConverterTest {
 
     // Überprüfung des Ergebnisses
     StepVerifier.create(result)
-        .assertNext(
-            auth -> {
-              assertNull(((JwtAuthenticationToken) auth).getToken());
-              assertEquals("anonymous", ((User) auth.getPrincipal()).getUsername());
-              assertEquals("anonymous", ((User) auth.getPrincipal()).getPassword());
-              assertEquals(
-                  "unknown",
-                  ((User) auth.getPrincipal()).getAuthorities().iterator().next().getAuthority());
-            })
+        .assertNext(auth -> {
+          assertNull(((JwtAuthenticationToken) auth).getToken());
+          assertEquals("anonymous", ((User) auth.getPrincipal()).getUsername());
+          assertEquals("anonymous", ((User) auth.getPrincipal()).getPassword());
+          assertEquals(
+              "unknown",
+              ((User) auth.getPrincipal()).getAuthorities().iterator().next().getAuthority());
+        })
         .verifyComplete();
   }
 }

@@ -21,6 +21,18 @@
 
 package de.gematik.zts.npmproxy.repository;
 
+import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyList;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.auth.oauth2.AccessToken;
@@ -32,19 +44,6 @@ import de.gematik.zts.npmproxy.model.FhirPackageArtifactRegistryAnnotations;
 import de.gematik.zts.npmproxy.model.FhirPackageInfo;
 import de.gematik.zts.npmproxy.model.FhirPackageVersionDistInfo;
 import de.gematik.zts.npmproxy.model.FhirPackageVersionInfo;
-import lombok.SneakyThrows;
-import okhttp3.mockwebserver.MockResponse;
-import okhttp3.mockwebserver.MockWebServer;
-import okhttp3.mockwebserver.RecordedRequest;
-import okio.Buffer;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-import org.springframework.http.HttpHeaders;
-import org.springframework.web.reactive.function.client.WebClient;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -57,18 +56,18 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
-
-import static org.awaitility.Awaitility.await;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyList;
-import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.isNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import lombok.SneakyThrows;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.RecordedRequest;
+import okio.Buffer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.reactive.function.client.WebClient;
 
 class FhirPackageRepositoryUpdaterWithWIFTest {
 
@@ -126,9 +125,7 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
 
     credentials = mock(GoogleCredentials.class);
     credentialsMockedStatic = Mockito.mockStatic(GoogleCredentials.class);
-    credentialsMockedStatic
-            .when(GoogleCredentials::getApplicationDefault)
-            .thenReturn(credentials);
+    credentialsMockedStatic.when(GoogleCredentials::getApplicationDefault).thenReturn(credentials);
     when(credentials.createScoped(anyList())).thenReturn(credentials);
     when(credentials.getAccessToken()).thenReturn(new AccessToken("mock_token", null));
 
@@ -147,7 +144,9 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
     // Load the .tgz file from resources (testPackages/bfarm.terminologien.test-1.0.0.tgz)
     String resourceName = "testPackages/" + TEST_PACKAGE_FILENAME;
     try (InputStream resourceStream =
-        FhirPackageRepositoryUpdaterWithWIFTest.class.getClassLoader().getResourceAsStream(resourceName)) {
+        FhirPackageRepositoryUpdaterWithWIFTest.class
+            .getClassLoader()
+            .getResourceAsStream(resourceName)) {
       if (resourceStream == null) {
         throw new IllegalStateException("Could not find test file: " + resourceName);
       }
@@ -220,13 +219,12 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () ->
-                verify(repository)
-                    .indexPackageFile(
-                        eq(Path.of(properties.getPackageCacheDir() + "/" + TEST_PACKAGE_FILENAME)),
-                        any(),
-                        isNull()));
+        .untilAsserted(() ->
+            verify(repository)
+                .indexPackageFile(
+                    eq(Path.of(properties.getPackageCacheDir() + "/" + TEST_PACKAGE_FILENAME)),
+                    any(),
+                    isNull()));
   }
 
   @Test
@@ -326,12 +324,11 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () -> {
-              // Because annotations == null, we skip download/reindex
-              verify(repository, never()).indexPackageFile(any(), any(), any());
-              verify(repository, never()).reIndexPackage(any(), any());
-            });
+        .untilAsserted(() -> {
+          // Because annotations == null, we skip download/reindex
+          verify(repository, never()).indexPackageFile(any(), any(), any());
+          verify(repository, never()).reIndexPackage(any(), any());
+        });
   }
 
   @Test
@@ -366,12 +363,11 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () -> {
-              // Because annotations not valid, skip
-              verify(repository, never()).indexPackageFile(any(), any(), any());
-              verify(repository, never()).reIndexPackage(any(), any());
-            });
+        .untilAsserted(() -> {
+          // Because annotations not valid, skip
+          verify(repository, never()).indexPackageFile(any(), any(), any());
+          verify(repository, never()).reIndexPackage(any(), any());
+        });
   }
 
   @Test
@@ -416,13 +412,12 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
     // Because package isn't present, we should see a download (indexPackageFile)
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () ->
-                verify(repository)
-                    .indexPackageFile(
-                        eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")),
-                        any(FhirPackageVersionInfo.class),
-                        eq(annotations)));
+        .untilAsserted(() ->
+            verify(repository)
+                .indexPackageFile(
+                    eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")),
+                    any(FhirPackageVersionInfo.class),
+                    eq(annotations)));
   }
 
   @Test
@@ -466,10 +461,8 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () ->
-                verify(repository)
-                    .reIndexPackage(any(FhirPackageVersionInfo.class), eq(annotations)));
+        .untilAsserted(() ->
+            verify(repository).reIndexPackage(any(FhirPackageVersionInfo.class), eq(annotations)));
   }
 
   // -----------------------------------------------------------------------
@@ -505,9 +498,7 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
     assertEquals(
         "Basic "
             + Base64.getEncoder()
-                .encodeToString(
-                    "oauth2accesstoken:mock_token"
-                        .getBytes(StandardCharsets.UTF_8)),
+                .encodeToString("oauth2accesstoken:mock_token".getBytes(StandardCharsets.UTF_8)),
         recordedRequest.getHeader(HttpHeaders.AUTHORIZATION));
   }
 

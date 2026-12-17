@@ -21,6 +21,15 @@
 
 package de.gematik.zts.npmproxy.component;
 
+import static org.awaitility.Awaitility.await;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.anyList;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.isNull;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.auth.oauth2.AccessToken;
 import com.google.auth.oauth2.GoogleCredentials;
@@ -30,6 +39,14 @@ import de.gematik.zts.npmproxy.model.FhirPackageVersionDistInfo;
 import de.gematik.zts.npmproxy.model.FhirPackageVersionInfo;
 import de.gematik.zts.npmproxy.repository.FhirPackageRepositoryUpdater;
 import de.gematik.zts.npmproxy.repository.LuceneBackedPackageRepository;
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import org.junit.jupiter.api.AfterEach;
@@ -41,24 +58,6 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
-
-import java.io.IOException;
-import java.net.HttpURLConnection;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.TimeUnit;
-
-import static org.awaitility.Awaitility.await;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.anyList;
-import static org.mockito.Mockito.eq;
-import static org.mockito.Mockito.isNull;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 class FhirPackageRepositoryUpdaterWithWIFTest {
 
@@ -102,9 +101,7 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
 
     GoogleCredentials credentials = mock(GoogleCredentials.class);
     credentialsMockedStatic = Mockito.mockStatic(GoogleCredentials.class);
-    credentialsMockedStatic
-            .when(GoogleCredentials::getApplicationDefault)
-            .thenReturn(credentials);
+    credentialsMockedStatic.when(GoogleCredentials::getApplicationDefault).thenReturn(credentials);
     when(credentials.createScoped(anyList())).thenReturn(credentials);
     when(credentials.getAccessToken()).thenReturn(new AccessToken("mock_token", null));
   }
@@ -172,12 +169,11 @@ class FhirPackageRepositoryUpdaterWithWIFTest {
     // wait until the repository indexPackageFile method is called
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () -> {
-              verify(repository)
-                  .indexPackageFile(
-                      eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")), any(), isNull());
-            });
+        .untilAsserted(() -> {
+          verify(repository)
+              .indexPackageFile(
+                  eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")), any(), isNull());
+        });
 
     verify(repository).isInitialized();
   }

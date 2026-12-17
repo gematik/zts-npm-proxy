@@ -53,11 +53,10 @@ class HealthControllerTest {
     // health Methode aufrufen und Ergebnis prüfen
     Mono<ResponseEntity<Object>> responseMono = healthController.readiness();
     StepVerifier.create(responseMono)
-        .assertNext(
-            response -> {
-              assertEquals(HttpStatusCode.valueOf(200), response.getStatusCode());
-              assertInstanceOf(HealthStatus.class, response.getBody());
-            })
+        .assertNext(response -> {
+          assertEquals(HttpStatusCode.valueOf(200), response.getStatusCode());
+          assertInstanceOf(HealthStatus.class, response.getBody());
+        })
         .verifyComplete();
   }
 
@@ -77,11 +76,10 @@ class HealthControllerTest {
     // health Methode aufrufen und Ergebnis prüfen
     Mono<ResponseEntity<Object>> responseMono = healthController.liveness();
     StepVerifier.create(responseMono)
-        .assertNext(
-            response -> {
-              assertEquals(HttpStatusCode.valueOf(200), response.getStatusCode());
-              assertInstanceOf(HealthStatus.class, response.getBody());
-            })
+        .assertNext(response -> {
+          assertEquals(HttpStatusCode.valueOf(200), response.getStatusCode());
+          assertInstanceOf(HealthStatus.class, response.getBody());
+        })
         .verifyComplete();
   }
 }

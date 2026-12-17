@@ -24,5 +24,5 @@ package de.gematik.zts.npmproxy.security;
 import org.springframework.security.core.userdetails.UserDetails;
 
 public interface TokenProvider {
-    String generateToken(UserDetails userDetails, String note);
+  String generateToken(UserDetails userDetails, String note);
 }

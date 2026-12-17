@@ -86,7 +86,7 @@ public class JwtController {
                 @Content(
                     mediaType = "application/json",
                     schema = @Schema(implementation = TokenResponse.class))),
-        @ApiResponse(responseCode = "400", description = "Bad request", content = @Content()),
+        @ApiResponse(responseCode = "400", description = "Bad request", content = @Content),
       })
   public Mono<TokenResponse> generateToken(
       @RequestBody TokenRequest request,
@@ -101,50 +101,49 @@ public class JwtController {
               "Der Dienst wurde nicht korrekt initialisiert. Bitte versuchen Sie es später erneut."));
     }
 
-    return Mono.fromSupplier(
-        () -> {
+    return Mono.fromSupplier(() -> {
 
-          // Übernahme des Nutzernamens aus dem Token in die Exchange-Attribute
-          exchange.getAttributes().put(ATTRIBUTE_USER, authentication.getName());
+      // Übernahme des Nutzernamens aus dem Token in die Exchange-Attribute
+      exchange.getAttributes().put(ATTRIBUTE_USER, authentication.getName());
 
-          // Laden der Liste von Packages aus der Anfrage
-          List<String> packageList = request.getPackages();
+      // Laden der Liste von Packages aus der Anfrage
+      List<String> packageList = request.getPackages();
 
-          // Prüfen der übergebenen Paketliste
-          if (packageList == null || packageList.isEmpty()) {
-            // Die Liste der Packages darf nicht leer sein
-            throw new JwtCreationException(MESSAGE_TOKEN_GENERATION_NO_PACKAGE);
-          } else {
-            // Alle angegebenen Packages müssen in der Liste der konfigurierten gültigen und
-            // geschützten Packages enthalten sein
-            for (String p : packageList) {
-              // Ermitteln, ob das Paket auf der Liste der geschützten Pakete steht
-              boolean isUnProtectedPackage = !packageRepository.isPackageVersionProtected(p, null);
-              if (isUnProtectedPackage) {
-                throw new JwtCreationException(MESSAGE_TOKEN_GENERATION_INVALID_PACKAGE + p);
-              }
-            }
+      // Prüfen der übergebenen Paketliste
+      if (packageList == null || packageList.isEmpty()) {
+        // Die Liste der Packages darf nicht leer sein
+        throw new JwtCreationException(MESSAGE_TOKEN_GENERATION_NO_PACKAGE);
+      } else {
+        // Alle angegebenen Packages müssen in der Liste der konfigurierten gültigen und
+        // geschützten Packages enthalten sein
+        for (String p : packageList) {
+          // Ermitteln, ob das Paket auf der Liste der geschützten Pakete steht
+          boolean isUnProtectedPackage = !packageRepository.isPackageVersionProtected(p, null);
+          if (isUnProtectedPackage) {
+            throw new JwtCreationException(MESSAGE_TOKEN_GENERATION_INVALID_PACKAGE + p);
           }
+        }
+      }
 
-          // Vorbereiten der Tokeninformationen:
-          // Für alle im Request angegebenen Packages wird ein entsprechender Listeneintrag im
-          // packages-Claim erstellt
-          List<GrantedAuthority> authorityList = new ArrayList<>();
-          for (String pkg : packageList) {
-            authorityList.add(new SimpleGrantedAuthority(pkg));
-          }
+      // Vorbereiten der Tokeninformationen:
+      // Für alle im Request angegebenen Packages wird ein entsprechender Listeneintrag im
+      // packages-Claim erstellt
+      List<GrantedAuthority> authorityList = new ArrayList<>();
+      for (String pkg : packageList) {
+        authorityList.add(new SimpleGrantedAuthority(pkg));
+      }
 
-          // Erstellen des UserDetails-Objekts:
-          // Hinweis: Wir erstellen lediglich eine Random-UUID als Username (sub-Claim), da wir hier
-          // noch kein vollständiges User-Management haben (wollen)
-          UserDetails userDetails = new User(UUID.randomUUID().toString(), "", authorityList);
+      // Erstellen des UserDetails-Objekts:
+      // Hinweis: Wir erstellen lediglich eine Random-UUID als Username (sub-Claim), da wir hier
+      // noch kein vollständiges User-Management haben (wollen)
+      UserDetails userDetails = new User(UUID.randomUUID().toString(), "", authorityList);
 
-          // Übernahme der generierten UUID in die Exchange-Attribute
-          exchange.getAttributes().put(ATTRIBUTE_LOG_MESSAGE, userDetails.getUsername());
+      // Übernahme der generierten UUID in die Exchange-Attribute
+      exchange.getAttributes().put(ATTRIBUTE_LOG_MESSAGE, userDetails.getUsername());
 
-          // Generieren des Tokens
-          return new TokenResponse(
-              jwtService.generateToken(userDetails, CLAIM_NOTE_DOWNLOADBEDINGUNGEN));
-        });
+      // Generieren des Tokens
+      return new TokenResponse(
+          jwtService.generateToken(userDetails, CLAIM_NOTE_DOWNLOADBEDINGUNGEN));
+    });
   }
 }

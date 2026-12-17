@@ -115,11 +115,10 @@ class OpenApiSpecIT {
         .expectHeader()
         .contentType(parseMediaType("application/vnd.oai.openapi"))
         .expectBody(String.class)
-        .consumeWith(
-            result -> {
-              String body = result.getResponseBody();
-              assertThat(body, Matchers.containsString("openapi: 3."));
-            });
+        .consumeWith(result -> {
+          String body = result.getResponseBody();
+          assertThat(body, Matchers.containsString("openapi: 3."));
+        });
   }
 
   @Test
@@ -133,11 +132,10 @@ class OpenApiSpecIT {
         .expectHeader()
         .contentType(parseMediaType("application/vnd.oai.openapi"))
         .expectBody(String.class)
-        .consumeWith(
-            result -> {
-              String body = result.getResponseBody();
-              assertThat(body, Matchers.containsString("openapi: 3."));
-            });
+        .consumeWith(result -> {
+          String body = result.getResponseBody();
+          assertThat(body, Matchers.containsString("openapi: 3."));
+        });
   }
 
   @Test
@@ -151,10 +149,9 @@ class OpenApiSpecIT {
         .expectHeader()
         .contentType(parseMediaType("application/vnd.oai.openapi"))
         .expectBody(String.class)
-        .consumeWith(
-            result -> {
-              String body = result.getResponseBody();
-              assertThat(body, Matchers.containsString("openapi: 3."));
-            });
+        .consumeWith(result -> {
+          String body = result.getResponseBody();
+          assertThat(body, Matchers.containsString("openapi: 3."));
+        });
   }
 }

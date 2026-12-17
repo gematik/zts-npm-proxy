@@ -38,7 +38,6 @@ class ResponseSizeWebFilterTest {
   private static final String BODY_CONTENT = "Terminologieserver finde ich toll!";
 
   private final ResponseSizeWebFilter responseSizeWebFilter = new ResponseSizeWebFilter();
-  
 
   @Test
   void testResponseSizeWithFluxBody() {

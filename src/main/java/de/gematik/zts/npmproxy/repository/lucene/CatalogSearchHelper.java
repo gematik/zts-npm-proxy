@@ -92,7 +92,7 @@ public class CatalogSearchHelper {
   }
 
   private static void updateExistingResult(
-          @NonNull LuceneFhirPackageSearchResult existingResult, Document doc, String packageVersion) {
+      @NonNull LuceneFhirPackageSearchResult existingResult, Document doc, String packageVersion) {
 
     // Add new package version
     existingResult.getPackageVersions().add(packageVersion);

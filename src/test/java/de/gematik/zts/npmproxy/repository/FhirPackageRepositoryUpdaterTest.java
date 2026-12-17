@@ -200,13 +200,12 @@ class FhirPackageRepositoryUpdaterTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () ->
-                verify(repository)
-                    .indexPackageFile(
-                        eq(Path.of(properties.getPackageCacheDir() + "/" + TEST_PACKAGE_FILENAME)),
-                        any(),
-                        isNull()));
+        .untilAsserted(() ->
+            verify(repository)
+                .indexPackageFile(
+                    eq(Path.of(properties.getPackageCacheDir() + "/" + TEST_PACKAGE_FILENAME)),
+                    any(),
+                    isNull()));
   }
 
   @Test
@@ -306,12 +305,11 @@ class FhirPackageRepositoryUpdaterTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () -> {
-              // Because annotations == null, we skip download/reindex
-              verify(repository, never()).indexPackageFile(any(), any(), any());
-              verify(repository, never()).reIndexPackage(any(), any());
-            });
+        .untilAsserted(() -> {
+          // Because annotations == null, we skip download/reindex
+          verify(repository, never()).indexPackageFile(any(), any(), any());
+          verify(repository, never()).reIndexPackage(any(), any());
+        });
   }
 
   @Test
@@ -346,12 +344,11 @@ class FhirPackageRepositoryUpdaterTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () -> {
-              // Because annotations not valid, skip
-              verify(repository, never()).indexPackageFile(any(), any(), any());
-              verify(repository, never()).reIndexPackage(any(), any());
-            });
+        .untilAsserted(() -> {
+          // Because annotations not valid, skip
+          verify(repository, never()).indexPackageFile(any(), any(), any());
+          verify(repository, never()).reIndexPackage(any(), any());
+        });
   }
 
   @Test
@@ -396,13 +393,12 @@ class FhirPackageRepositoryUpdaterTest {
     // Because package isn't present, we should see a download (indexPackageFile)
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () ->
-                verify(repository)
-                    .indexPackageFile(
-                        eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")),
-                        any(FhirPackageVersionInfo.class),
-                        eq(annotations)));
+        .untilAsserted(() ->
+            verify(repository)
+                .indexPackageFile(
+                    eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")),
+                    any(FhirPackageVersionInfo.class),
+                    eq(annotations)));
   }
 
   @Test
@@ -446,10 +442,8 @@ class FhirPackageRepositoryUpdaterTest {
 
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () ->
-                verify(repository)
-                    .reIndexPackage(any(FhirPackageVersionInfo.class), eq(annotations)));
+        .untilAsserted(() ->
+            verify(repository).reIndexPackage(any(FhirPackageVersionInfo.class), eq(annotations)));
   }
 
   // -----------------------------------------------------------------------

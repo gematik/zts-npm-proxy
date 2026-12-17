@@ -129,16 +129,15 @@ class FhirCatalogControllerTest {
     // leere Liste handeln
     assertNotNull(response);
     StepVerifier.create(response)
-        .expectNextMatches(
-            res -> {
-              assertEquals(HttpStatusCode.valueOf(200), res.getStatusCode());
-              assertInstanceOf(List.class, res.getBody());
-              Object body = res.getBody();
-              assertTrue(
-                  body instanceof List<?>
-                      && ((List<?>) body).isEmpty()); // Assert the body is an empty list
-              return true; // Assert the body is an empty list
-            })
+        .expectNextMatches(res -> {
+          assertEquals(HttpStatusCode.valueOf(200), res.getStatusCode());
+          assertInstanceOf(List.class, res.getBody());
+          Object body = res.getBody();
+          assertTrue(
+              body instanceof List<?>
+                  && ((List<?>) body).isEmpty()); // Assert the body is an empty list
+          return true; // Assert the body is an empty list
+        })
         .verifyComplete();
   }
 
@@ -183,18 +182,17 @@ class FhirCatalogControllerTest {
     assertNotNull(response);
 
     StepVerifier.create(response)
-        .expectNextMatches(
-            entity -> {
-              assertNotNull(entity, "ResponseEntity must not be null");
-              assertTrue(entity.hasBody(), "ResponseEntity must have a body");
-              assertInstanceOf(List.class, entity.getBody(), "Body must be of type List");
-              assertEquals(HttpStatus.OK, entity.getStatusCode());
-              assertEquals(List.of(fhirPackageBaseInfo), entity.getBody());
-              assertEquals(
-                  CacheControl.maxAge(600, TimeUnit.SECONDS).cachePublic().getHeaderValue(),
-                  entity.getHeaders().getCacheControl());
-              return true; // Return true to satisfy the expectNextMatches requirement
-            })
+        .expectNextMatches(entity -> {
+          assertNotNull(entity, "ResponseEntity must not be null");
+          assertTrue(entity.hasBody(), "ResponseEntity must have a body");
+          assertInstanceOf(List.class, entity.getBody(), "Body must be of type List");
+          assertEquals(HttpStatus.OK, entity.getStatusCode());
+          assertEquals(List.of(fhirPackageBaseInfo), entity.getBody());
+          assertEquals(
+              CacheControl.maxAge(600, TimeUnit.SECONDS).cachePublic().getHeaderValue(),
+              entity.getHeaders().getCacheControl());
+          return true; // Return true to satisfy the expectNextMatches requirement
+        })
         .verifyComplete();
 
     verify(exchange).getAttributes();
@@ -245,18 +243,17 @@ class FhirCatalogControllerTest {
     assertNotNull(response);
 
     StepVerifier.create(response)
-        .expectNextMatches(
-            entity -> {
-              assertNotNull(entity, "ResponseEntity must not be null");
-              assertTrue(entity.hasBody(), "ResponseEntity must have a body");
-              assertInstanceOf(List.class, entity.getBody(), "Body must be of type List");
-              assertEquals(HttpStatus.OK, entity.getStatusCode());
-              assertEquals(List.of(fhirPackageBaseInfo), entity.getBody());
-              assertEquals(
-                  CacheControl.maxAge(600, TimeUnit.SECONDS).cachePublic().getHeaderValue(),
-                  entity.getHeaders().getCacheControl());
-              return true; // Return true to satisfy the expectNextMatches requirement
-            })
+        .expectNextMatches(entity -> {
+          assertNotNull(entity, "ResponseEntity must not be null");
+          assertTrue(entity.hasBody(), "ResponseEntity must have a body");
+          assertInstanceOf(List.class, entity.getBody(), "Body must be of type List");
+          assertEquals(HttpStatus.OK, entity.getStatusCode());
+          assertEquals(List.of(fhirPackageBaseInfo), entity.getBody());
+          assertEquals(
+              CacheControl.maxAge(600, TimeUnit.SECONDS).cachePublic().getHeaderValue(),
+              entity.getHeaders().getCacheControl());
+          return true; // Return true to satisfy the expectNextMatches requirement
+        })
         .verifyComplete();
 
     verify(exchange).getAttributes();

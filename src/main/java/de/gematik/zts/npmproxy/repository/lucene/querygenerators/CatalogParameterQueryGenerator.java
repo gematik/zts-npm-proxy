@@ -81,53 +81,45 @@ public class CatalogParameterQueryGenerator {
     // 'name' Parameter
     searchPackageParameters
         .getName()
-        .ifPresent(
-            s ->
-                mustQueries.add(
-                    StringParameterQueryGenerator.preparePrefixQuery(
-                        PACKAGE_NAME, s.toLowerCase())));
+        .ifPresent(s ->
+            mustQueries.add(
+                StringParameterQueryGenerator.preparePrefixQuery(PACKAGE_NAME, s.toLowerCase())));
 
     // 'version' Parameter
     searchPackageParameters
         .getVersion()
-        .ifPresent(
-            s ->
-                mustQueries.add(
-                    StringParameterQueryGenerator.preparePrefixQuery(
-                        PACKAGE_VERSION, s.toLowerCase())));
+        .ifPresent(s ->
+            mustQueries.add(
+                StringParameterQueryGenerator.preparePrefixQuery(
+                    PACKAGE_VERSION, s.toLowerCase())));
 
     // 'canonical' Parameter
     searchPackageParameters
         .getCanonical()
-        .ifPresent(
-            s ->
-                mustQueries.add(
-                    StringParameterQueryGenerator.preparePrefixQuery(CANONICAL, s.toLowerCase())));
+        .ifPresent(s ->
+            mustQueries.add(
+                StringParameterQueryGenerator.preparePrefixQuery(CANONICAL, s.toLowerCase())));
 
     // 'canonicalVersion' Parameter
     searchPackageParameters
         .getCanonicalVersion()
-        .ifPresent(
-            s ->
-                mustQueries.add(
-                    StringParameterQueryGenerator.prepareExactQuery(
-                        CANONICAL_VERSION, s.toLowerCase())));
+        .ifPresent(s ->
+            mustQueries.add(
+                StringParameterQueryGenerator.prepareExactQuery(
+                    CANONICAL_VERSION, s.toLowerCase())));
 
     // 'pkgcanonical' Parameter
     searchPackageParameters
         .getPkgcanonical()
-        .ifPresent(
-            s ->
-                mustQueries.add(
-                    StringParameterQueryGenerator.prepareExactQuery(PACKAGE_CANONICAL, s)));
+        .ifPresent(s ->
+            mustQueries.add(StringParameterQueryGenerator.prepareExactQuery(PACKAGE_CANONICAL, s)));
 
     // 'fhirVersion' Parameter
     searchPackageParameters
         .getFhirVersion()
-        .ifPresent(
-            s ->
-                mustQueries.add(
-                    StringParameterQueryGenerator.prepareExactQuery(PACKAGE_FHIRVERSION, s)));
+        .ifPresent(s ->
+            mustQueries.add(
+                StringParameterQueryGenerator.prepareExactQuery(PACKAGE_FHIRVERSION, s)));
 
     // 'prerelease' Parameter
     var prerelease = searchPackageParameters.getPrerelease();
@@ -145,11 +137,10 @@ public class CatalogParameterQueryGenerator {
     // 'protected' Parameter
     searchPackageParameters
         .getProtectedPackage()
-        .ifPresent(
-            aBoolean ->
-                mustQueries.add(
-                    StringParameterQueryGenerator.prepareExactQuery(
-                        PACKAGE_PROTECTED, aBoolean.toString())));
+        .ifPresent(aBoolean ->
+            mustQueries.add(
+                StringParameterQueryGenerator.prepareExactQuery(
+                    PACKAGE_PROTECTED, aBoolean.toString())));
 
     // 'keyword' Parameter
     searchPackageParameters

@@ -27,27 +27,27 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Log Entry für HTTP Requests
- * (gem. <a href="https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#httprequest">...</a>)
+ * Log Entry für HTTP Requests (gem. <a
+ * href="https://cloud.google.com/logging/docs/reference/v2/rest/v2/LogEntry#httprequest">...</a>)
  */
 @Getter
 @Setter
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class HttpRequestLogEntry {
-    private String requestMethod;
-    private String requestUrl;
-    private String requestSize;
-    private int status;
-    private String responseSize;
-    private String userAgent;
-    private String remoteIp;
-    private String serverIp;
-    private String referer;
-    private String latency;
-    private Boolean cacheLookup;
-    private Boolean cacheHit;
-    private Boolean cacheValidatedWithOriginServer;
-    private String cacheFillBytes;
-    private String protocol;
+  private String requestMethod;
+  private String requestUrl;
+  private String requestSize;
+  private int status;
+  private String responseSize;
+  private String userAgent;
+  private String remoteIp;
+  private String serverIp;
+  private String referer;
+  private String latency;
+  private Boolean cacheLookup;
+  private Boolean cacheHit;
+  private Boolean cacheValidatedWithOriginServer;
+  private String cacheFillBytes;
+  private String protocol;
 }

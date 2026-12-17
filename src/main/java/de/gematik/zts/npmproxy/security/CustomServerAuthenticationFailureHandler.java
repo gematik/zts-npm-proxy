@@ -64,15 +64,14 @@ public class CustomServerAuthenticationFailureHandler
     response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
 
     return response.writeWith(
-        Mono.fromSupplier(
-            () -> {
-              try {
-                byte[] bytes = objectMapper.writeValueAsBytes(problemDetail);
-                return response.bufferFactory().wrap(bytes);
-              } catch (JsonProcessingException e) {
-                log.error("Error writing response: {}", e.getMessage(), e);
-                return response.bufferFactory().wrap("{}".getBytes(StandardCharsets.UTF_8));
-              }
-            }));
+        Mono.fromSupplier(() -> {
+          try {
+            byte[] bytes = objectMapper.writeValueAsBytes(problemDetail);
+            return response.bufferFactory().wrap(bytes);
+          } catch (JsonProcessingException e) {
+            log.error("Error writing response: {}", e.getMessage(), e);
+            return response.bufferFactory().wrap("{}".getBytes(StandardCharsets.UTF_8));
+          }
+        }));
   }
 }

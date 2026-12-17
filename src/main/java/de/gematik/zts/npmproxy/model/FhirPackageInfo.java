@@ -23,13 +23,12 @@ package de.gematik.zts.npmproxy.model;
 
 import com.fasterxml.jackson.annotation.*;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-import org.semver4j.Semver;
-
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import lombok.*;
+import org.semver4j.Semver;
 
 @Getter
 @Setter
@@ -42,59 +41,60 @@ import java.util.concurrent.ConcurrentMap;
 @Schema(description = "An object listing package metadata and all individual versions")
 public class FhirPackageInfo {
 
-    @JsonProperty("_id")
-    @Schema(description = "Package Id", example = "bfarm.terminologien.ops")
-    private String id;
+  @JsonProperty("_id")
+  @Schema(description = "Package Id", example = "bfarm.terminologien.ops")
+  private String id;
 
-    @JsonProperty("name")
-    @Schema(description = "Package name", example = "bfarm.terminologien.ops")
-    private String name;
+  @JsonProperty("name")
+  @Schema(description = "Package name", example = "bfarm.terminologien.ops")
+  private String name;
 
-    @JsonProperty("description")
-    @Schema(description = "Package description",
-            example = "Das Package enthält das Systematische Verzeichnis des Operationen- und Prozedurenschlüssels (OPS) im FHIR-Format...")
-    private String description;
+  @JsonProperty("description")
+  @Schema(
+      description = "Package description",
+      example =
+          "Das Package enthält das Systematische Verzeichnis des Operationen- und Prozedurenschlüssels (OPS) im FHIR-Format...")
+  private String description;
 
-    @JsonProperty("versions")
-    @Schema(
-            description = "Dictionary object of package versions",
-            title = "Package versions",
-            additionalPropertiesSchema = FhirPackageVersionInfo.class)
-    private ConcurrentHashMap<String, FhirPackageVersionInfo> versions;
+  @JsonProperty("versions")
+  @Schema(
+      description = "Dictionary object of package versions",
+      title = "Package versions",
+      additionalPropertiesSchema = FhirPackageVersionInfo.class)
+  private ConcurrentHashMap<String, FhirPackageVersionInfo> versions;
 
-    @JsonProperty("dist-tags")
-    @Schema(
-            title = "Distribution tags", description = "Tags describing specific package versions")
-    private ConcurrentMap<String, String> distTags;
+  @JsonProperty("dist-tags")
+  @Schema(title = "Distribution tags", description = "Tags describing specific package versions")
+  private ConcurrentMap<String, String> distTags;
 
-    @JsonIgnore
-    public String getLatestDescription() {
-        if (versions != null) {
-            List<Semver> versionList = versions.keySet().stream().map(Semver::new).toList();
-            Semver latest = versionList.stream().max(Semver::compareTo).orElse(null);
-            if (latest != null) {
-                return versions.get(latest.getVersion()).getDescription();
-            }
-        }
-        return null;
+  @JsonIgnore
+  public String getLatestDescription() {
+    if (versions != null) {
+      List<Semver> versionList = versions.keySet().stream().map(Semver::new).toList();
+      Semver latest = versionList.stream().max(Semver::compareTo).orElse(null);
+      if (latest != null) {
+        return versions.get(latest.getVersion()).getDescription();
+      }
+    }
+    return null;
+  }
+
+  @JsonIgnore
+  public ConcurrentMap<String, String> getLatestDistTags() {
+
+    List<Semver> versionList;
+    if (versions != null) {
+      versionList = versions.keySet().stream().map(Semver::new).toList();
+    } else {
+      versionList = List.of();
     }
 
-    @JsonIgnore
-    public ConcurrentMap<String, String> getLatestDistTags() {
+    Semver latest = versionList.stream().max(Semver::compareTo).orElse(null);
+    if (latest != null) {
 
-        List<Semver> versionList;
-        if (versions != null) {
-            versionList = versions.keySet().stream().map(Semver::new).toList();
-        } else {
-            versionList = List.of();
-        }
-
-        Semver latest = versionList.stream().max(Semver::compareTo).orElse(null);
-        if (latest != null) {
-
-            return new ConcurrentHashMap<>(Map.of("latest", latest.getVersion()));
-        } else {
-            return new ConcurrentHashMap<>();
-        }
+      return new ConcurrentHashMap<>(Map.of("latest", latest.getVersion()));
+    } else {
+      return new ConcurrentHashMap<>();
     }
+  }
 }

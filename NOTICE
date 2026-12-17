@@ -83,7 +83,6 @@ This project includes:
   io.grpc:grpc-util under Apache 2.0
   io.grpc:grpc-xds under Apache 2.0
   J2ObjC Annotations under Apache License, Version 2.0
-  Jackson datatype: JSR310 under The Apache Software License, Version 2.0
   Jackson-annotations under The Apache Software License, Version 2.0
   Jackson-core under The Apache Software License, Version 2.0
   jackson-databind under The Apache Software License, Version 2.0
@@ -146,7 +145,6 @@ This project includes:
   Netty/Transport/Native/Unix/Common under Apache License, Version 2.0
   Non-Blocking Reactive Foundation for the JVM under Apache License, Version 2.0
   npmproxy under Apache Software License 2.0
-  Objenesis under Apache License, Version 2.0
   okhttp under The Apache Software License, Version 2.0
   okio under The Apache Software License, Version 2.0
   OpenCensus under The Apache License, Version 2.0
@@ -172,6 +170,7 @@ This project includes:
   semver4j under The MIT License
   SLF4J API Module under MIT
   SnakeYAML under Apache License, Version 2.0
+  SnakeYAML Engine under Apache License, Version 2.0
   Spring AOP under Apache License, Version 2.0
   Spring Beans under Apache License, Version 2.0
   Spring Context under Apache License, Version 2.0
@@ -209,9 +208,9 @@ This project includes:
   springdoc-openapi-starter-webflux-api under The Apache License, Version 2.0
   springdoc-openapi-starter-webflux-ui under The Apache License, Version 2.0
   Swagger UI under Apache-2.0
-  swagger-annotations-jakarta under Apache License 2.0
-  swagger-core-jakarta under Apache License 2.0
-  swagger-models-jakarta under Apache License 2.0
+  swagger-annotations under Apache License 2.0
+  swagger-core under Apache License 2.0
+  swagger-models under Apache License 2.0
   ThreeTen backport under BSD-3-Clause
   ThreeTen-Extra under BSD 3-clause
   tomcat-embed-el under Apache License, Version 2.0

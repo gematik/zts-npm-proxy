@@ -37,5 +37,4 @@ public class HealthStatus {
 
   @JsonProperty("status")
   private String status;
-
 }

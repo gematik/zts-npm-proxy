@@ -112,12 +112,11 @@ class FhirCatalogControllerIT {
         .isOk()
         .expectBodyList(FhirPackageBaseInfo.class)
         .hasSize(1)
-        .consumeWith(
-            response -> {
-              List<FhirPackageBaseInfo> body = response.getResponseBody();
-              assertNotNull(body);
-              assertEquals(validName, body.get(0).getName());
-            });
+        .consumeWith(response -> {
+          List<FhirPackageBaseInfo> body = response.getResponseBody();
+          assertNotNull(body);
+          assertEquals(validName, body.get(0).getName());
+        });
   }
 
   @Test
@@ -131,13 +130,11 @@ class FhirCatalogControllerIT {
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(
-                  responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_PACKAGE_NAME_CATALOG));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_PACKAGE_NAME_CATALOG));
+        });
   }
 
   // ================================================================================
@@ -162,12 +159,11 @@ class FhirCatalogControllerIT {
         .isOk()
         .expectBodyList(FhirPackageBaseInfo.class)
         .hasSize(1)
-        .consumeWith(
-            response -> {
-              List<FhirPackageBaseInfo> body = response.getResponseBody();
-              assertNotNull(body);
-              assertEquals(validName, body.get(0).getName());
-            });
+        .consumeWith(response -> {
+          List<FhirPackageBaseInfo> body = response.getResponseBody();
+          assertNotNull(body);
+          assertEquals(validName, body.get(0).getName());
+        });
   }
 
   @Test
@@ -181,13 +177,12 @@ class FhirCatalogControllerIT {
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(
-                  responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_PACKAGE_VERSION_CATALOG));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(
+              responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_PACKAGE_VERSION_CATALOG));
+        });
   }
 
   // ================================================================================
@@ -213,12 +208,11 @@ class FhirCatalogControllerIT {
         .isOk()
         .expectBodyList(FhirPackageBaseInfo.class)
         .hasSize(1)
-        .consumeWith(
-            response -> {
-              List<FhirPackageBaseInfo> body = response.getResponseBody();
-              assertNotNull(body);
-              assertEquals(validName, body.get(0).getName());
-            });
+        .consumeWith(response -> {
+          List<FhirPackageBaseInfo> body = response.getResponseBody();
+          assertNotNull(body);
+          assertEquals(validName, body.get(0).getName());
+        });
   }
 
   @Test
@@ -227,19 +221,17 @@ class FhirCatalogControllerIT {
 
     webTestClient
         .get()
-        .uri(
-            uriBuilder ->
-                uriBuilder.path(ENDPOINT).queryParam("canonical", invalidCanonical).build())
+        .uri(uriBuilder ->
+            uriBuilder.path(ENDPOINT).queryParam("canonical", invalidCanonical).build())
         .exchange()
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_URI_PART));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_URI_PART));
+        });
   }
 
   // ================================================================================
@@ -259,20 +251,18 @@ class FhirCatalogControllerIT {
 
     webTestClient
         .get()
-        .uri(
-            uriBuilder ->
-                uriBuilder.path(ENDPOINT).queryParam("pkgcanonical", validPkgCanonical).build())
+        .uri(uriBuilder ->
+            uriBuilder.path(ENDPOINT).queryParam("pkgcanonical", validPkgCanonical).build())
         .exchange()
         .expectStatus()
         .isOk()
         .expectBodyList(FhirPackageBaseInfo.class)
         .hasSize(1)
-        .consumeWith(
-            response -> {
-              List<FhirPackageBaseInfo> body = response.getResponseBody();
-              assertNotNull(body);
-              assertEquals(validName, body.get(0).getName());
-            });
+        .consumeWith(response -> {
+          List<FhirPackageBaseInfo> body = response.getResponseBody();
+          assertNotNull(body);
+          assertEquals(validName, body.get(0).getName());
+        });
   }
 
   @Test
@@ -281,19 +271,17 @@ class FhirCatalogControllerIT {
 
     webTestClient
         .get()
-        .uri(
-            uriBuilder ->
-                uriBuilder.path(ENDPOINT).queryParam("pkgcanonical", invalidPkgCanonical).build())
+        .uri(uriBuilder ->
+            uriBuilder.path(ENDPOINT).queryParam("pkgcanonical", invalidPkgCanonical).build())
         .exchange()
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_VALID_PKG_CANONICAL));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_VALID_PKG_CANONICAL));
+        });
   }
 
   // ================================================================================
@@ -311,20 +299,18 @@ class FhirCatalogControllerIT {
 
     webTestClient
         .get()
-        .uri(
-            uriBuilder ->
-                uriBuilder.path(ENDPOINT).queryParam("fhirVersion", validFhirVersion).build())
+        .uri(uriBuilder ->
+            uriBuilder.path(ENDPOINT).queryParam("fhirVersion", validFhirVersion).build())
         .exchange()
         .expectStatus()
         .isOk()
         .expectBodyList(FhirPackageBaseInfo.class)
         .hasSize(1)
-        .consumeWith(
-            response -> {
-              List<FhirPackageBaseInfo> body = response.getResponseBody();
-              assertNotNull(body);
-              assertEquals(validFhirVersion, body.get(0).getFhirVersion());
-            });
+        .consumeWith(response -> {
+          List<FhirPackageBaseInfo> body = response.getResponseBody();
+          assertNotNull(body);
+          assertEquals(validFhirVersion, body.get(0).getFhirVersion());
+        });
   }
 
   @Test
@@ -333,19 +319,17 @@ class FhirCatalogControllerIT {
 
     webTestClient
         .get()
-        .uri(
-            uriBuilder ->
-                uriBuilder.path(ENDPOINT).queryParam("fhirVersion", invalidFhirVersion).build())
+        .uri(uriBuilder ->
+            uriBuilder.path(ENDPOINT).queryParam("fhirVersion", invalidFhirVersion).build())
         .exchange()
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_FHIR_VERSION));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_FHIR_VERSION));
+        });
   }
 
   // ================================================================================
@@ -369,12 +353,11 @@ class FhirCatalogControllerIT {
         .isOk()
         .expectBodyList(FhirPackageBaseInfo.class)
         .hasSize(1)
-        .consumeWith(
-            response -> {
-              List<FhirPackageBaseInfo> body = response.getResponseBody();
-              assertNotNull(body);
-              assertEquals(validKeywords, body.get(0).getKeywords());
-            });
+        .consumeWith(response -> {
+          List<FhirPackageBaseInfo> body = response.getResponseBody();
+          assertNotNull(body);
+          assertEquals(validKeywords, body.get(0).getKeywords());
+        });
   }
 
   @Test
@@ -392,12 +375,11 @@ class FhirCatalogControllerIT {
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_TOO_MANY_KEYWORDS));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_TOO_MANY_KEYWORDS));
+        });
   }
 
   @Test
@@ -411,12 +393,11 @@ class FhirCatalogControllerIT {
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_KEYWORD));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(responseBody.contains(NpmProxyConstants.MESSAGE_REGEXP_KEYWORD));
+        });
   }
 
   // ================================================================================
@@ -432,12 +413,11 @@ class FhirCatalogControllerIT {
 
     webTestClient
         .get()
-        .uri(
-            uriBuilder ->
-                uriBuilder
-                    .path(ENDPOINT)
-                    .queryParam("prerelease", Boolean.toString(prerelease))
-                    .build())
+        .uri(uriBuilder ->
+            uriBuilder
+                .path(ENDPOINT)
+                .queryParam("prerelease", Boolean.toString(prerelease))
+                .build())
         .exchange()
         .expectStatus()
         .isOk()
@@ -464,12 +444,11 @@ class FhirCatalogControllerIT {
         .expectStatus()
         .isEqualTo(503)
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertNotNull(responseBody);
-              assertTrue(responseBody.contains("Der Dienst wurde nicht korrekt initialisiert"));
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertNotNull(responseBody);
+          assertTrue(responseBody.contains("Der Dienst wurde nicht korrekt initialisiert"));
+        });
   }
 
   // ================================================================================

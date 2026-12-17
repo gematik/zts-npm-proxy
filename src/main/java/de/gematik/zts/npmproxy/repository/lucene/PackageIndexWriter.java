@@ -111,10 +111,9 @@ public class PackageIndexWriter implements AutoCloseable {
               ? fhirPackageVersionInfo.getAnnotations().getAdditionalKeywords()
               : Collections.emptyList();
       if (!additionalKeywords.isEmpty()) {
-        additionalKeywords.forEach(
-            keyword ->
-                npmProxyLuceneDocument.addStringFieldToDocument(
-                    PACKAGE_ADDITIONAL_KEYWORDS, keyword.toLowerCase(), Field.Store.YES));
+        additionalKeywords.forEach(keyword ->
+            npmProxyLuceneDocument.addStringFieldToDocument(
+                PACKAGE_ADDITIONAL_KEYWORDS, keyword.toLowerCase(), Field.Store.YES));
       }
     }
 

@@ -88,14 +88,13 @@ class DynamicFeedControllerIT {
 
     // Mock SecureUrlBuilder to return a predictable URL
     when(secureUrlBuilder.buildFeedUrl(any()))
-        .thenAnswer(
-            invocation -> {
-              String queryParams = invocation.getArgument(0);
-              String baseSecureUrl = "https://test-domain.com/feeds";
-              return queryParams != null && !queryParams.isEmpty()
-                  ? baseSecureUrl + "?" + queryParams
-                  : baseSecureUrl;
-            });
+        .thenAnswer(invocation -> {
+          String queryParams = invocation.getArgument(0);
+          String baseSecureUrl = "https://test-domain.com/feeds";
+          return queryParams != null && !queryParams.isEmpty()
+              ? baseSecureUrl + "?" + queryParams
+              : baseSecureUrl;
+        });
   }
 
   @Test
@@ -110,11 +109,10 @@ class DynamicFeedControllerIT {
         .expectStatus()
         .isEqualTo(503)
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertThat(responseBody).contains("Der Dienst wurde nicht korrekt initialisiert");
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertThat(responseBody).contains("Der Dienst wurde nicht korrekt initialisiert");
+        });
   }
 
   @Test
@@ -142,10 +140,9 @@ class DynamicFeedControllerIT {
         .expectHeader()
         .contentTypeCompatibleWith("application/xml")
         .expectBody(String.class)
-        .value(
-            body -> {
-              assertThat(body).contains("some test content");
-            });
+        .value(body -> {
+          assertThat(body).contains("some test content");
+        });
 
     // Verify that SecureUrlBuilder was called
     verify(secureUrlBuilder, atLeastOnce()).buildFeedUrl(any());
@@ -271,18 +268,16 @@ class DynamicFeedControllerIT {
 
     webTestClient
         .get()
-        .uri(
-            uriBuilder ->
-                uriBuilder.path("/feeds").queryParam("publisher", invalidPublisher).build())
+        .uri(uriBuilder ->
+            uriBuilder.path("/feeds").queryParam("publisher", invalidPublisher).build())
         .exchange()
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertThat(responseBody).contains(MESSAGE_REGEXP_FEED_PUBLISHER);
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertThat(responseBody).contains(MESSAGE_REGEXP_FEED_PUBLISHER);
+        });
   }
 
   @Test
@@ -322,11 +317,10 @@ class DynamicFeedControllerIT {
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertThat(responseBody).contains(MESSAGE_REGEXP_PACKAGE_NAME);
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertThat(responseBody).contains(MESSAGE_REGEXP_PACKAGE_NAME);
+        });
   }
 
   // ------------------------------------------------------------------------------------------
@@ -343,11 +337,10 @@ class DynamicFeedControllerIT {
         .expectStatus()
         .isBadRequest()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertThat(responseBody).contains(MESSAGE_REGEXP_KEYWORD);
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertThat(responseBody).contains(MESSAGE_REGEXP_KEYWORD);
+        });
   }
 
   // ------------------------------------------------------------------------------------------
@@ -371,11 +364,10 @@ class DynamicFeedControllerIT {
         .expectStatus()
         .isOk()
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertThat(responseBody).contains("publication feed");
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertThat(responseBody).contains("publication feed");
+        });
   }
 
   // ------------------------------------------------------------------------------------------
@@ -393,11 +385,10 @@ class DynamicFeedControllerIT {
         .expectStatus()
         .isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR)
         .expectBody(String.class)
-        .consumeWith(
-            response -> {
-              String responseBody = response.getResponseBody();
-              assertThat(responseBody).contains(PROBLEMDETAILS_TITLE_INTERNAL_SERVER_ERROR);
-            });
+        .consumeWith(response -> {
+          String responseBody = response.getResponseBody();
+          assertThat(responseBody).contains(PROBLEMDETAILS_TITLE_INTERNAL_SERVER_ERROR);
+        });
   }
 
   @TestConfiguration

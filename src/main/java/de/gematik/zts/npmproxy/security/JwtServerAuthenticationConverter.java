@@ -45,25 +45,24 @@ class JwtServerAuthenticationConverter implements ServerAuthenticationConverter 
   // JwtAuthenticationToken
   @Override
   public Mono<Authentication> convert(ServerWebExchange exchange) {
-    return Mono.create(
-        sink -> {
-          String authorizationHeaderValue =
-              exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-          if (StringUtils.isNoneEmpty(authorizationHeaderValue)
-              && authorizationHeaderValue.startsWith(BEARER)) {
-            String token = authorizationHeaderValue.substring(BEARER.length());
-            sink.success(new JwtAuthenticationToken(token, createUserDetails(token)));
-          } else {
-            UserDetails userDetails =
-                User.builder()
-                    .username("anonymous")
-                    .authorities("unknown")
-                    .password("anonymous")
-                    .build();
-            Authentication auth = new JwtAuthenticationToken(null, userDetails);
-            sink.success(auth);
-          }
-        });
+    return Mono.create(sink -> {
+      String authorizationHeaderValue =
+          exchange.getRequest().getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
+      if (StringUtils.isNoneEmpty(authorizationHeaderValue)
+          && authorizationHeaderValue.startsWith(BEARER)) {
+        String token = authorizationHeaderValue.substring(BEARER.length());
+        sink.success(new JwtAuthenticationToken(token, createUserDetails(token)));
+      } else {
+        UserDetails userDetails =
+            User.builder()
+                .username("anonymous")
+                .authorities("unknown")
+                .password("anonymous")
+                .build();
+        Authentication auth = new JwtAuthenticationToken(null, userDetails);
+        sink.success(auth);
+      }
+    });
   }
 
   /**

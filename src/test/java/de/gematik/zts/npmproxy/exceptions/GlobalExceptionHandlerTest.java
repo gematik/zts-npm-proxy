@@ -148,7 +148,8 @@ class GlobalExceptionHandlerTest {
 
   @Test
   void testHandleNoResourceFoundException() {
-    NoResourceFoundException ex = new NoResourceFoundException(URI.create("/test/path"), "Test error");
+    NoResourceFoundException ex =
+        new NoResourceFoundException(URI.create("/test/path"), "Test error");
     Mono<ResponseEntity<ProblemDetail>> response =
         globalExceptionHandler.handleNoResourceFoundException(ex, exchange);
     ResponseEntity<ProblemDetail> entity = response.block();

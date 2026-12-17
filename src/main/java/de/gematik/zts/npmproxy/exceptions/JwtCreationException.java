@@ -22,7 +22,7 @@
 package de.gematik.zts.npmproxy.exceptions;
 
 public class JwtCreationException extends RuntimeException {
-    public JwtCreationException(String message) {
-        super(message);
-    }
+  public JwtCreationException(String message) {
+    super(message);
+  }
 }

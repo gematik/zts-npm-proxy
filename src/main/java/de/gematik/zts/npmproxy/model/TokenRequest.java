@@ -25,9 +25,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import io.swagger.v3.oas.annotations.media.Schema;
-import lombok.*;
-
 import java.util.List;
+import lombok.*;
 
 @Getter
 @Setter
@@ -39,10 +38,10 @@ import java.util.List;
 @JsonIgnoreProperties(ignoreUnknown = false)
 public class TokenRequest {
 
-    @JsonProperty("packages")
-    @Schema(
-            description = "List of package names",
-            example =
-                    "[\"bfarm.terminologien.icd10gm\", \"bfarm.terminologien.ops\", \"bfarm.terminologien.loinc\", \"bfarm.terminologien.orphacodes\", \"bfarm.terminologien.ucum\"]")
-    private List<String> packages;
+  @JsonProperty("packages")
+  @Schema(
+      description = "List of package names",
+      example =
+          "[\"bfarm.terminologien.icd10gm\", \"bfarm.terminologien.ops\", \"bfarm.terminologien.loinc\", \"bfarm.terminologien.orphacodes\", \"bfarm.terminologien.ucum\"]")
+  private List<String> packages;
 }

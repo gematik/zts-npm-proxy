@@ -48,19 +48,16 @@ public class LatencyMeasurementFilter implements WebFilter {
 
     return chain
         .filter(exchange)
-        .doOnTerminate(
-            () -> {
+        .doOnTerminate(() -> {
 
-              // Berechne die Latenzzeit als Diff zwischen Start- und Endzeit
-              String latencyString =
-                  String.format(
-                          Locale.US,
-                          "%.4f",
-                          (float) (System.currentTimeMillis() - startTime) / 1000)
-                      .concat("s");
+          // Berechne die Latenzzeit als Diff zwischen Start- und Endzeit
+          String latencyString =
+              String.format(
+                      Locale.US, "%.4f", (float) (System.currentTimeMillis() - startTime) / 1000)
+                  .concat("s");
 
-              // Wert in den Exchange schreiben, um ihn später zu protokollieren
-              exchange.getAttributes().put(LATENCY, latencyString);
-            });
+          // Wert in den Exchange schreiben, um ihn später zu protokollieren
+          exchange.getAttributes().put(LATENCY, latencyString);
+        });
   }
 }
