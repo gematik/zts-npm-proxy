@@ -90,10 +90,9 @@ public class NpmProxyLuceneDocument {
             ? annotations.getAdditionalKeywords()
             : Collections.emptyList();
     if (!additionalKeywords.isEmpty()) {
-      additionalKeywords.forEach(
-          keyword ->
-              addStringFieldToDocument(
-                  PACKAGE_ADDITIONAL_KEYWORDS, keyword.toLowerCase(), Field.Store.YES));
+      additionalKeywords.forEach(keyword ->
+          addStringFieldToDocument(
+              PACKAGE_ADDITIONAL_KEYWORDS, keyword.toLowerCase(), Field.Store.YES));
     }
 
     // protected (may change from annotations)

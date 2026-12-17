@@ -23,9 +23,9 @@ package de.gematik.zts.npmproxy;
 
 import static de.gematik.zts.npmproxy.NpmProxyConstants.*;
 
-import de.gematik.zts.npmproxy.exceptions.PackageAccessDeniedException;
 import de.gematik.zts.npmproxy.exceptions.ServiceUnavailableException;
 import de.gematik.zts.npmproxy.model.FhirPackageInfo;
+import de.gematik.zts.npmproxy.model.FhirPackageVersionInfo;
 import de.gematik.zts.npmproxy.repository.LuceneBackedPackageRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -38,6 +38,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Pattern;
 import java.nio.file.Path;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.buffer.DataBuffer;
@@ -45,19 +46,18 @@ import org.springframework.core.io.buffer.DataBufferFactory;
 import org.springframework.core.io.buffer.DataBufferUtils;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import org.springframework.http.*;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.reactive.resource.NoResourceFoundException;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-/** Implementiert die von Außen aufrufbaren REST-Operationen für den FHIR-NPM-Proxy. */
+/** Implements the externally accessible REST operations for the FHIR-NPM proxy. */
 @RestController
 @Validated
 @Order(1)
@@ -72,18 +72,21 @@ public class FhirNpmController {
   }
 
   /**
-   * Auflisten aller Paketinformationen - Wichtig: Diese Schnittstelle wird grundsätzlich nicht auf
-   * Paketebene geschützt, d.h. jeder kann sich entsprechende Metadaten herunterladen. Lediglich der
-   * Download der Pakete wird reglementiert.
+   * Lists all package information - Attention: This interface is generally not protected at the
+   * package level, meaning anyone can download the relevant metadata. Only the downloading of the
+   * packages is regulated.
    *
-   * @param exchange Exchange-Informationen
-   * @param authentication Authentisierungsinformationen, die wir - falls gewünscht - für
-   *     feingranulares Access Control verwenden können
-   * @param packageName Pfadvariable (in unserem Fall ist das der Paketname)
-   * @return Response, die an den Client zurückgegeben wird
+   * @param exchange exchange informationen
+   * @param authentication authentisierungs informationen, which you can use, if desired, for
+   *     fine-grained access control
+   * @param packageName path variable (in this case the package name)
+   * @return response, which will be returned to client
    */
   @GetMapping(
-      value = "${proxy.npm-path}/{packageName}",
+      value = {
+        "${proxy.npm-path}/{packageName}",
+        "${proxy.npm-path}/{packageName}/extendedContent"
+      },
       produces = MediaType.APPLICATION_JSON_VALUE)
   @Operation(
       summary = "List package versions",
@@ -101,7 +104,7 @@ public class FhirNpmController {
         @ApiResponse(
             responseCode = "404",
             description = "No packages found for the package name",
-            content = @Content())
+            content = @Content)
       })
   public Mono<ResponseEntity<Object>> handleGetPackageInfoRequest(
       ServerWebExchange exchange,
@@ -109,57 +112,139 @@ public class FhirNpmController {
       @PathVariable
           @Pattern(regexp = REGEXP_PACKAGE_NAME, message = MESSAGE_REGEXP_PACKAGE_NAME)
           @Parameter(description = "Name of the package", example = "bfarm.terminologien.ops")
-          String packageName) {
+          String packageName,
+      @RequestParam(required = false, defaultValue = "false")
+          @Parameter(
+              description = "Whether to include or exclude prerelease package versions",
+              example = "false")
+          Boolean prerelease) {
 
-    // Hinweis: hier müssen wir uns nicht um besondere Sicherheitsthemen kümmern. Alle Nutzer
-    // (authentifiziert und nicht authentifiziert) dürfen sich zumindest die Paketbeschreibungen
-    // laden. Das indirekte Akzeptieren der Downloadbedingungen über das Generieren eines Tokens
-    // ist hier noch nicht notwendig und greift erst, wenn Pakete tatsächlich heruntergeladen werden
-    // sollen.
+    // Please note: We do not need to address any specific security issues here. All users
+    // (authenticated and unauthenticated) are allowed to at least download the package
+    // descriptions.
+    // Indirect acceptance of the download terms by generating a token
+    // is not yet necessary here and only takes effect when packages are actually getting
+    // downloaded.
 
-    // Abbruch der Verarbeitung, falls noch kein initiales Update der Paketinformationen
-    // durchgeführt wurde
+    // Abort process if an initial update of the package information
+    // has not yet been performed
     if (!packageRepository.isInitialUpdateSucceeded()) {
       return Mono.error(
           new ServiceUnavailableException(
               "Der Dienst wurde nicht korrekt initialisiert. Bitte versuchen Sie es später erneut."));
     }
 
-    // Übernahme des Nutzernamens aus dem Token in die Exchange-Attribute
+    // Transferring the username from the token to the exchange attributes
     exchange.getAttributes().put(ATTRIBUTE_USER, authentication.getName());
 
-    // Laden der Paketinformationen
-    Optional<FhirPackageInfo> fhirPackageInfo = packageRepository.findPackageByName(packageName);
+    // Loads package information
+    Optional<FhirPackageInfo> fhirPackageInfo;
+    if (Boolean.FALSE.equals(prerelease)) {
+      fhirPackageInfo = packageRepository.findPackageByNameWithoutPrelease(packageName);
+    } else {
+      fhirPackageInfo = packageRepository.findPackageByName(packageName);
+    }
+
+    boolean isExtendedContent =
+        exchange.getRequest().getPath().value().endsWith("/extendedContent");
 
     if (fhirPackageInfo.isEmpty()) {
-      // Sollte das Paket nicht gefunden werden, dann geben wir ein 404 zurück
+      // If the package cannot be found, we return a 404 error
 
       return Mono.error(
           new NoResourceFoundException(
               exchange.getRequest().getURI(),
               "Das angeforderte Paket konnte nicht gefunden werden: " + packageName));
+
     } else {
-      // Response vorbereiten und Caching-Header setzen
-      // Prinzipiell wollen wir Inhalte cachen, um den Service zu entlasten. Allerdings müssen wir
-      // hier aufpassen, dass wir nicht zu lange cachen, da sich die Metadaten der Pakete durchaus
-      // ändern können, z.B. wenn neue Versionen veröffentlicht werden.
-      return Mono.just(
-          ResponseEntity.ok()
-              .cacheControl(CacheControl.maxAge(600, TimeUnit.SECONDS).cachePublic())
-              .body(fhirPackageInfo.get()));
+      // Prepare the response and set caching headers
+      // In general, we want to cache content to reduce the load on the service. However, we must
+      // be careful here not to cache content for too long, since the metadata for the packages can
+      // certainly
+      // change—for example, when new versions are released.
+      if (isExtendedContent) {
+        return Mono.just(
+            ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(600, TimeUnit.SECONDS).cachePublic())
+                .body(fhirPackageInfo.get()));
+      } else {
+        return Mono.just(
+            ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(600, TimeUnit.SECONDS).cachePublic())
+                .body(removeExtendedContent(fhirPackageInfo.get())));
+      }
     }
   }
 
+  private FhirPackageInfo removeExtendedContent(FhirPackageInfo packageInfoSource) {
+
+    if (packageInfoSource == null) {
+      return null;
+    }
+
+    FhirPackageInfo packageInfoCopy = new FhirPackageInfo();
+
+    packageInfoCopy.setId(packageInfoSource.getId());
+    packageInfoCopy.setName(packageInfoSource.getName());
+    packageInfoCopy.setDescription(packageInfoSource.getDescription());
+
+    packageInfoCopy.setDistTags(
+        packageInfoSource.getDistTags() != null
+            ? new ConcurrentHashMap<>(packageInfoSource.getDistTags())
+            : null);
+
+    if (packageInfoSource.getVersions() != null) {
+      ConcurrentHashMap<String, FhirPackageVersionInfo> versionsCopy = new ConcurrentHashMap<>();
+      packageInfoSource
+          .getVersions()
+          .forEach((key, version) -> {
+            if (version != null) {
+              versionsCopy.put(key, removeExtendedContentFromVersion(version));
+            }
+          });
+      packageInfoCopy.setVersions(versionsCopy);
+    }
+
+    return packageInfoCopy;
+  }
+
+  private FhirPackageVersionInfo removeExtendedContentFromVersion(
+      FhirPackageVersionInfo packageVersionInfoSource) {
+
+    FhirPackageVersionInfo packageVersionInfoCopy = new FhirPackageVersionInfo();
+
+    packageVersionInfoCopy.setName(packageVersionInfoSource.getName());
+    packageVersionInfoCopy.setVersion(packageVersionInfoSource.getVersion());
+    packageVersionInfoCopy.setDescription(packageVersionInfoSource.getDescription());
+    packageVersionInfoCopy.setDist(packageVersionInfoSource.getDist());
+    packageVersionInfoCopy.setFhirVersion(packageVersionInfoSource.getFhirVersion());
+    packageVersionInfoCopy.setUrl(packageVersionInfoSource.getUrl());
+    packageVersionInfoCopy.setUnlisted(packageVersionInfoSource.getUnlisted());
+    packageVersionInfoCopy.setDeprecated(packageVersionInfoSource.getDeprecated());
+    packageVersionInfoCopy.setProtectedPackage(packageVersionInfoSource.getProtectedPackage());
+    packageVersionInfoCopy.setDownloadConditions(packageVersionInfoSource.getDownloadConditions());
+    packageVersionInfoCopy.setAuthor(packageVersionInfoSource.getAuthor());
+    packageVersionInfoCopy.setTitle(packageVersionInfoSource.getTitle());
+    packageVersionInfoCopy.setAltTitle(packageVersionInfoSource.getAltTitle());
+
+    packageVersionInfoCopy.setStaticKeywords(packageVersionInfoSource.getStaticKeywords());
+    packageVersionInfoCopy.setDynamicKeywords(packageVersionInfoSource.getDynamicKeywords());
+
+    packageVersionInfoCopy.setResourceCounts(null);
+    packageVersionInfoCopy.setResources(null);
+
+    return packageVersionInfoCopy;
+  }
+
   /**
-   * Download einer konkreten Paketversion - Wichtig: Bestimmte Pakete sind Zugriffs-geschützt und
-   * können nur mit gültigem und passendem Token heruntergeladen werden.
+   * Downloads a specific package version
    *
-   * @param exchange Exchange-Informationen
-   * @param authentication Authentisierungsinformationen, die wir für feingranulares Access Control
-   *     verwenden können
-   * @param packageName Pfadvariable (Paketname)
-   * @param packageVersion Pfadvariable (Paketversion)
-   * @return Response, die an den Client zurückgegeben wird
+   * @param exchange exchange informationen
+   * @param authentication authentisierungs informationen, which you can use, if desired, for
+   *     fine-grained access control
+   * @param packageName path variable (package name)
+   * @param packageVersion path variable (paket version)
+   * @return response, which will be returned to client
    */
   @GetMapping(value = "${proxy.npm-path}/{packageName}/{packageVersion}")
   @Operation(
@@ -177,7 +262,7 @@ public class FhirNpmController {
         @ApiResponse(
             responseCode = "404",
             description = "No packages found for the package name and version",
-            content = @Content())
+            content = @Content)
       })
   @SecurityRequirement(name = "BearerAuthentication")
   public ResponseEntity<Flux<DataBuffer>> handleGetPackageVersionRequest(
@@ -192,42 +277,20 @@ public class FhirNpmController {
           @Parameter(description = "Version of the package", example = "2025.0.0")
           String packageVersion) {
 
-    // Abbruch der Verarbeitung, falls noch kein initiales Update der Paketinformationen
-    // durchgeführt wurde
+    // Abort process if an initial update of the package information
+    // has not yet been performed
     if (!packageRepository.isInitialUpdateSucceeded()) {
       throw new ServiceUnavailableException(
           "Der Dienst wurde nicht korrekt initialisiert. Bitte versuchen Sie es später erneut.");
     }
 
-    // Übernahme des Nutzernamens aus dem Token in die Exchange-Attribute
+    // Transferring the username from the token to the exchange attributes
     exchange.getAttributes().put(ATTRIBUTE_USER, authentication.getName());
 
-    // Ermitteln, ob das Paket auf der Liste der geschützten Pakete steht
-    boolean isProtectedPackage =
-        packageRepository.isPackageVersionProtected(packageName, packageVersion);
-
-    // Access Control - Bedingungen für den Zugriff gelten nur, wenn das Paket auf der Liste der
-    // geschützten Pakete steht. Wir prüfen anhand der Angaben aus dem Token, ob die
-    // Downloadbedingungen irgendwann mal akzeptiert wurden. Voraussetzung ist natürlich, dass der
-    // Nutzer als authentifiziert gilt.
-    if (isProtectedPackage && !authentication.isAuthenticated()) {
-      throw new AuthenticationCredentialsNotFoundException(
-          "Der Zugriff auf geschützte Terminologiepakete ist nur für Nutzer mit gültigem Token möglich. "
-              + "Bitte akzeptieren Sie die Downloadbedingungen und lassen Sie sich ein entsprechendes Token ausstellen.");
-    }
-
-    if (isProtectedPackage
-        && authentication.isAuthenticated()
-        && !authentication.getAuthorities().contains(new SimpleGrantedAuthority(packageName))) {
-      throw new PackageAccessDeniedException(
-          "Der Zugriff auf das angeforderte Paket ist mit dem beigefügten Token nicht zulässig. "
-              + "Bitte akzeptieren Sie die Downloadbedingungen für das angeforderten Paket und lassen Sie sich ein neues Token ausstellen.");
-    }
-
-    // Ermitteln des Dateipfades
+    // Determines the file path
     Optional<Path> path = packageRepository.getPackagePathIndex(packageName, packageVersion);
 
-    // Sollte es den Pfad nicht geben, dann geben wir ein 404 zurück
+    // If the package cannot be found, we return a 404 error
     if (path.isEmpty()) {
       throw new NoResourceFoundException(
           exchange.getRequest().getURI(),
@@ -237,29 +300,16 @@ public class FhirNpmController {
               + packageVersion);
     }
 
-    // Datei laden
+    // Loads file
     Flux<DataBuffer> dataBufferFlux = DataBufferUtils.read(path.get(), dataBufferFactory, 4096);
 
-    // Response vorbereiten
+    // Prepares response
     HttpHeaders headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
     headers.setContentDisposition(
         ContentDisposition.attachment()
             .filename(packageName + "-" + packageVersion + ".tar.gz")
             .build());
-
-    // In Abhängikeit davon, ob das Paket geschützt ist oder nicht, setzen wir den
-    // Cache-Control-Header.
-    if (isProtectedPackage) {
-      // Wenn das Paket geschützt ist, dann darf es nur private gecached werden.
-      headers.setCacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS).cachePrivate());
-    } else {
-      // Wenn das Paket nicht geschützt ist, dann cachen wir es für eine Stunde
-      // Hinweis: Sollten Anfragen für ungeschützte Pakete trotzdem einen Authorization-Header
-      // enthalten, dann wird der Cache-Control-Header von Proxies häufig ignoriert und der Content
-      // wird nicht gecacht.
-      headers.setCacheControl(CacheControl.maxAge(3600, TimeUnit.SECONDS).cachePublic());
-    }
 
     return new ResponseEntity<>(dataBufferFlux, headers, HttpStatus.OK);
   }

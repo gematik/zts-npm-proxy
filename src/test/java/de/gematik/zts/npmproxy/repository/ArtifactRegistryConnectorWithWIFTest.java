@@ -21,6 +21,17 @@
 
 package de.gematik.zts.npmproxy.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.anyList;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.google.auth.oauth2.GoogleCredentials;
 import com.google.devtools.artifactregistry.v1.ArtifactRegistryClient;
 import com.google.devtools.artifactregistry.v1.ArtifactRegistrySettings;
@@ -30,6 +41,12 @@ import com.google.devtools.artifactregistry.v1.Package;
 import com.google.devtools.artifactregistry.v1.Version;
 import de.gematik.zts.npmproxy.NpmProxyConfiguration;
 import de.gematik.zts.npmproxy.model.FhirPackageArtifactRegistryAnnotations;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,24 +61,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.Logger;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.io.IOException;
-import java.net.MalformedURLException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Map;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.anyList;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 /** Unit tests for {@link ArtifactRegistryConnector} */
 @ExtendWith(MockitoExtension.class)
@@ -94,7 +93,7 @@ class ArtifactRegistryConnectorWithWIFTest {
 
     // Simulate success reading credentials
     try (MockedStatic<GoogleCredentials> credentialsStaticMock =
-            Mockito.mockStatic(GoogleCredentials.class)) {
+        Mockito.mockStatic(GoogleCredentials.class)) {
 
       GoogleCredentials mockCredentials = mock(GoogleCredentials.class);
 
@@ -125,7 +124,7 @@ class ArtifactRegistryConnectorWithWIFTest {
   void testInitIOException() {
     // Force IOException through GoogleCredentials.getApplicationDefault(...)
     try (MockedStatic<GoogleCredentials> credentialsStaticMock =
-            Mockito.mockStatic(GoogleCredentials.class)) {
+        Mockito.mockStatic(GoogleCredentials.class)) {
 
       credentialsStaticMock
           .when(GoogleCredentials::getApplicationDefault)
@@ -222,9 +221,7 @@ class ArtifactRegistryConnectorWithWIFTest {
 
       // 1. Mock the credentials
       GoogleCredentials mockCredentials = mock(GoogleCredentials.class);
-      credentialsMock
-          .when(GoogleCredentials::getApplicationDefault)
-          .thenReturn(mockCredentials);
+      credentialsMock.when(GoogleCredentials::getApplicationDefault).thenReturn(mockCredentials);
       when(mockCredentials.createScoped(anyList())).thenReturn(mockCredentials);
 
       // 2. Mock the ArtifactRegistryClient creation to return mockClient
@@ -283,17 +280,14 @@ class ArtifactRegistryConnectorWithWIFTest {
   @Test
   void testGetAnnotationsForPackageVersionWithException() {
     // 1. Mock the static GoogleCredentials
-    try (
-        MockedStatic<GoogleCredentials> credentialsMock =
+    try (MockedStatic<GoogleCredentials> credentialsMock =
             Mockito.mockStatic(GoogleCredentials.class);
         // 2. Mock the static ArtifactRegistryClient
         MockedStatic<ArtifactRegistryClient> clientMock =
             Mockito.mockStatic(ArtifactRegistryClient.class)) {
       // Mock credentials
       GoogleCredentials mockCredentials = mock(GoogleCredentials.class);
-      credentialsMock
-          .when(GoogleCredentials::getApplicationDefault)
-          .thenReturn(mockCredentials);
+      credentialsMock.when(GoogleCredentials::getApplicationDefault).thenReturn(mockCredentials);
       when(mockCredentials.createScoped(anyList())).thenReturn(mockCredentials);
 
       // Mock AR client creation
@@ -395,8 +389,7 @@ class ArtifactRegistryConnectorWithWIFTest {
   private void initConnectorWithMockedCredentials() {
     // We need to mock creation of the client so it doesn't fail
     try (MockedStatic<ArtifactRegistryClient> clientStaticMock =
-            Mockito.mockStatic(ArtifactRegistryClient.class);)
-        {
+        Mockito.mockStatic(ArtifactRegistryClient.class); ) {
       GoogleCredentials mockCredentials = mock(GoogleCredentials.class);
       try (MockedStatic<GoogleCredentials> credentialsStaticMock =
           Mockito.mockStatic(GoogleCredentials.class)) {

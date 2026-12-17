@@ -50,11 +50,10 @@ public class RequestSizeWebFilter implements WebFilter {
           @NonNull
           public Flux<DataBuffer> getBody() {
             return super.getBody()
-                .doOnNext(
-                    dataBuffer -> {
-                      int dataSize = dataBuffer.readableByteCount();
-                      exchange.getAttributes().put(REQUEST_SIZE, dataSize);
-                    });
+                .doOnNext(dataBuffer -> {
+                  int dataSize = dataBuffer.readableByteCount();
+                  exchange.getAttributes().put(REQUEST_SIZE, dataSize);
+                });
           }
         };
     return chain.filter(exchange.mutate().request(decoratedRequest).build());

@@ -22,7 +22,7 @@
 package de.gematik.zts.npmproxy.exceptions;
 
 public class NpmProxyException extends RuntimeException {
-    public NpmProxyException(String message) {
-        super(message);
-    }
+  public NpmProxyException(String message) {
+    super(message);
+  }
 }

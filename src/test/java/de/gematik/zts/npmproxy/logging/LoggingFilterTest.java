@@ -116,13 +116,12 @@ class LoggingFilterTest {
       // Warten, bis Logs geschrieben wurden
       Awaitility.await()
           .atMost(1, TimeUnit.SECONDS)
-          .untilAsserted(
-              () -> {
-                // Überprüfen, ob ein INFO-Log mit der erwarteten Nachricht vorhanden ist
-                assertTrue(
-                    testAppender.contains("HTTP Request processed", Level.INFO),
-                    "Es wurde kein erwarteter INFO-Log gefunden");
-              });
+          .untilAsserted(() -> {
+            // Überprüfen, ob ein INFO-Log mit der erwarteten Nachricht vorhanden ist
+            assertTrue(
+                testAppender.contains("HTTP Request processed", Level.INFO),
+                "Es wurde kein erwarteter INFO-Log gefunden");
+          });
     }
   }
 
@@ -148,13 +147,12 @@ class LoggingFilterTest {
       // Warten, bis Logs geschrieben wurden
       Awaitility.await()
           .atMost(1, TimeUnit.SECONDS)
-          .untilAsserted(
-              () -> {
-                // Überprüfen, ob ein WARN-Log mit der erwarteten Nachricht vorhanden ist
-                assertTrue(
-                    testAppender.contains("HTTP Request processed", Level.WARN),
-                    "Es wurde kein erwarteter WARN-Log gefunden");
-              });
+          .untilAsserted(() -> {
+            // Überprüfen, ob ein WARN-Log mit der erwarteten Nachricht vorhanden ist
+            assertTrue(
+                testAppender.contains("HTTP Request processed", Level.WARN),
+                "Es wurde kein erwarteter WARN-Log gefunden");
+          });
     }
   }
 
@@ -180,13 +178,12 @@ class LoggingFilterTest {
       // Warten, bis Logs geschrieben wurden
       Awaitility.await()
           .atMost(1, TimeUnit.SECONDS)
-          .untilAsserted(
-              () -> {
-                // Überprüfen, ob ein WARN-Log mit der erwarteten Nachricht vorhanden ist
-                assertTrue(
-                    testAppender.contains("HTTP Request processed", Level.WARN),
-                    "Es wurde kein erwarteter WARN-Log gefunden");
-              });
+          .untilAsserted(() -> {
+            // Überprüfen, ob ein WARN-Log mit der erwarteten Nachricht vorhanden ist
+            assertTrue(
+                testAppender.contains("HTTP Request processed", Level.WARN),
+                "Es wurde kein erwarteter WARN-Log gefunden");
+          });
     }
   }
 
@@ -212,13 +209,12 @@ class LoggingFilterTest {
       // Warten, bis Logs geschrieben wurden
       Awaitility.await()
           .atMost(1, TimeUnit.SECONDS)
-          .untilAsserted(
-              () -> {
-                // Überprüfen, ob ein WARN-Log mit der erwarteten Nachricht vorhanden ist
-                assertTrue(
-                    testAppender.contains("HTTP Request processed", Level.WARN),
-                    "Es wurde kein erwarteter WARN-Log gefunden");
-              });
+          .untilAsserted(() -> {
+            // Überprüfen, ob ein WARN-Log mit der erwarteten Nachricht vorhanden ist
+            assertTrue(
+                testAppender.contains("HTTP Request processed", Level.WARN),
+                "Es wurde kein erwarteter WARN-Log gefunden");
+          });
     }
   }
 }

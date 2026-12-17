@@ -126,26 +126,24 @@ public class RateLimitWebFilter implements WebFilter {
           response.setStatusCode(HttpStatusCode.valueOf(429));
           response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
           return response.writeWith(
-              Mono.fromSupplier(
-                  () -> {
-                    try {
+              Mono.fromSupplier(() -> {
+                try {
 
-                      ProblemDetail problemDetail =
-                          ProblemDetail.forStatus(HttpStatus.TOO_MANY_REQUESTS);
-                      problemDetail.setTitle(PROBLEMDETAILS_TITLE_TOO_MANY_REQUESTS);
-                      problemDetail.setDetail(
-                          "Zu viele Anfragen! Bitte reduzieren Sie die Frequenz ihrer Anfragen.");
-                      problemDetail.setInstance(
-                          URI.create(exchange.getRequest().getPath().value()));
-                      problemDetail.setProperties(Map.of("timestamp", System.currentTimeMillis()));
+                  ProblemDetail problemDetail =
+                      ProblemDetail.forStatus(HttpStatus.TOO_MANY_REQUESTS);
+                  problemDetail.setTitle(PROBLEMDETAILS_TITLE_TOO_MANY_REQUESTS);
+                  problemDetail.setDetail(
+                      "Zu viele Anfragen! Bitte reduzieren Sie die Frequenz ihrer Anfragen.");
+                  problemDetail.setInstance(URI.create(exchange.getRequest().getPath().value()));
+                  problemDetail.setProperties(Map.of("timestamp", System.currentTimeMillis()));
 
-                      byte[] bytes = objectMapper.writeValueAsBytes(problemDetail);
-                      return response.bufferFactory().wrap(bytes);
-                    } catch (Exception e) {
-                      log.error("Error writing response: {}", e.getMessage(), e);
-                      return response.bufferFactory().wrap("{}".getBytes(StandardCharsets.UTF_8));
-                    }
-                  }));
+                  byte[] bytes = objectMapper.writeValueAsBytes(problemDetail);
+                  return response.bufferFactory().wrap(bytes);
+                } catch (Exception e) {
+                  log.error("Error writing response: {}", e.getMessage(), e);
+                  return response.bufferFactory().wrap("{}".getBytes(StandardCharsets.UTF_8));
+                }
+              }));
         }
       }
     }

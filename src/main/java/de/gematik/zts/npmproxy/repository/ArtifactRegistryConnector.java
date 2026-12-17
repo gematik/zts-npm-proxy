@@ -87,9 +87,9 @@ public class ArtifactRegistryConnector {
       // Feature flag for WIF usage
       if (properties.isUseWif()) {
         credentials =
-                GoogleCredentials.getApplicationDefault()
-                        .createScoped(List.of(GCLOUD_CREDENTIAL_SCOPE));
-      }else{
+            GoogleCredentials.getApplicationDefault()
+                .createScoped(List.of(GCLOUD_CREDENTIAL_SCOPE));
+      } else {
 
         // Check if the Google Cloud service account key is set
         if (StringUtils.isEmpty(properties.getPassword())) {
@@ -99,14 +99,12 @@ public class ArtifactRegistryConnector {
 
         // decode the service account key from the properties
         byte[] decodedKey =
-                Base64.getDecoder().decode(properties.getPassword().getBytes(StandardCharsets.UTF_8));
+            Base64.getDecoder().decode(properties.getPassword().getBytes(StandardCharsets.UTF_8));
 
         credentials =
-              GoogleCredentials.fromStream(new ByteArrayInputStream(decodedKey))
+            GoogleCredentials.fromStream(new ByteArrayInputStream(decodedKey))
                 .createScoped(List.of(GCLOUD_CREDENTIAL_SCOPE));
-
       }
-
 
       // Create a credentials provider
       FixedCredentialsProvider credentialsProvider = FixedCredentialsProvider.create(credentials);

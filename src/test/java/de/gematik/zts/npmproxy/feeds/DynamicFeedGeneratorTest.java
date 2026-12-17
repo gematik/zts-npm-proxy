@@ -60,7 +60,7 @@ class DynamicFeedGeneratorTest {
 
   @Test
   @SneakyThrows
-  void testCreateFeed_emptyList_shouldReturnEmptyFeedContent()  {
+  void testCreateFeed_emptyList_shouldReturnEmptyFeedContent() {
     String result =
         dynamicFeedGenerator.createFeed(
             List.of(),
@@ -76,7 +76,7 @@ class DynamicFeedGeneratorTest {
 
   @Test
   @SneakyThrows
-  void testCreateFeed_nullPublisherOrParams_shouldNotFail()  {
+  void testCreateFeed_nullPublisherOrParams_shouldNotFail() {
     FhirPackageVersionInfo info = new FhirPackageVersionInfo();
     info.setName("another-package");
     info.setVersion("1.0.0");
@@ -101,16 +101,15 @@ class DynamicFeedGeneratorTest {
     var packageInfos = List.of(new FhirPackageVersionInfo());
 
     // check that the exception is thrown when createFeed is called
-    assertThatThrownBy(
-            () ->
-                generatorSpy.createFeed(
-                    packageInfos,
-                    "publisher",
-                    "packageName",
-                    "keyword",
-                    "http://test-url",
-                    FeedType.PUBLICATION,
-                    false))
+    assertThatThrownBy(() ->
+            generatorSpy.createFeed(
+                packageInfos,
+                "publisher",
+                "packageName",
+                "keyword",
+                "http://test-url",
+                FeedType.PUBLICATION,
+                false))
         .isInstanceOf(FeedGenerationException.class)
         .hasMessageContaining("Mocked exception");
   }

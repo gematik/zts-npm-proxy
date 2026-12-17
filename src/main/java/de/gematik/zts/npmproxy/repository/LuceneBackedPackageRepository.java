@@ -88,32 +88,6 @@ public class LuceneBackedPackageRepository {
   }
 
   /**
-   * Extrahiert die FHIR-Paketinformationen aus einem FHIR-Paketmanifest
-   *
-   * @param packageManifest FHIR-Paketmanifest
-   * @return FHIR-Paketinformationen
-   */
-  public static FhirPackageVersionInfo extractFhirPackageVersionInfoFromPackageManifest(
-      FhirPackageManifest packageManifest) throws FhirVersionException {
-    FhirPackageVersionInfo fhirPackageVersionInfo = new FhirPackageVersionInfo();
-    fhirPackageVersionInfo.setName(packageManifest.getName());
-    fhirPackageVersionInfo.setVersion(packageManifest.getVersion());
-    fhirPackageVersionInfo.setDescription(packageManifest.getDescription());
-    String fhirVersion = checkFhirVersion(packageManifest.getFhirVersions());
-    fhirPackageVersionInfo.setFhirVersion(fhirVersion);
-    fhirPackageVersionInfo.setStaticKeywords(
-        packageManifest.getKeywords() != null
-            ? packageManifest.getKeywords().stream()
-                .map(String::toLowerCase)
-                .collect(Collectors.toSet())
-            : new HashSet<>());
-    fhirPackageVersionInfo.setAuthor(new FhirPackageAuthor(packageManifest.getAuthor()));
-    fhirPackageVersionInfo.setTitle(packageManifest.getTitle());
-    fhirPackageVersionInfo.setAltTitle(packageManifest.getAltTitle());
-    return fhirPackageVersionInfo;
-  }
-
-  /**
    * Initialisiert das Repository. Lädt alle .tar.gz-Dateien aus dem Verzeichnis und verarbeitet
    * diese, um sich einen Index aufzubauen.
    */
@@ -128,8 +102,7 @@ public class LuceneBackedPackageRepository {
     packagePathIndex = new ConcurrentHashMap<>();
 
     try (PackageIndex packageIndex = new PackageIndex(properties.getPackageCacheDir())) {
-      try (PackageIndexWriter ignored =
-          packageIndex.createPackageModelIndexWriter(IndexWriterConfig.OpenMode.CREATE)) {
+      try (var _ = packageIndex.createPackageModelIndexWriter(IndexWriterConfig.OpenMode.CREATE)) {
         // IndexWriter erstellen, damit wir einen Searcher erhalten können
         log.info("Index for packages created in directory: {}", properties.getPackageCacheDir());
       }
@@ -300,6 +273,12 @@ public class LuceneBackedPackageRepository {
     FhirPackageVersionInfo packageVersionInfo =
         extractFhirPackageVersionInfoFromPackageManifest(fhirPackage.get().getManifest());
 
+    // count the types of resources and add them
+    packageVersionInfo.setResourceCounts(fhirPackage.get().getResources());
+
+    // adds the resource information
+    packageVersionInfo.setResources(fhirPackage.get().getResources());
+
     // store the annotations in the PackageVersionInfo
     packageVersionInfo.setAnnotations(annotations);
 
@@ -385,6 +364,32 @@ public class LuceneBackedPackageRepository {
   }
 
   /**
+   * Extrahiert die FHIR-Paketinformationen aus einem FHIR-Paketmanifest
+   *
+   * @param packageManifest FHIR-Paketmanifest
+   * @return FHIR-Paketinformationen
+   */
+  public static FhirPackageVersionInfo extractFhirPackageVersionInfoFromPackageManifest(
+      FhirPackageManifest packageManifest) throws FhirVersionException {
+    FhirPackageVersionInfo fhirPackageVersionInfo = new FhirPackageVersionInfo();
+    fhirPackageVersionInfo.setName(packageManifest.getName());
+    fhirPackageVersionInfo.setVersion(packageManifest.getVersion());
+    fhirPackageVersionInfo.setDescription(packageManifest.getDescription());
+    String fhirVersion = checkFhirVersion(packageManifest.getFhirVersions());
+    fhirPackageVersionInfo.setFhirVersion(fhirVersion);
+    fhirPackageVersionInfo.setStaticKeywords(
+        packageManifest.getKeywords() != null
+            ? packageManifest.getKeywords().stream()
+                .map(String::toLowerCase)
+                .collect(Collectors.toSet())
+            : new HashSet<>());
+    fhirPackageVersionInfo.setAuthor(new FhirPackageAuthor(packageManifest.getAuthor()));
+    fhirPackageVersionInfo.setTitle(packageManifest.getTitle());
+    fhirPackageVersionInfo.setAltTitle(packageManifest.getAltTitle());
+    return fhirPackageVersionInfo;
+  }
+
+  /**
    * Liefert anhand eines Paketnamens die zugehörigen Paketinformationen
    *
    * @param packageName Name des Pakets
@@ -394,6 +399,61 @@ public class LuceneBackedPackageRepository {
     return packageInfoIndex.get(packageName) != null
         ? Optional.of(packageInfoIndex.get(packageName))
         : Optional.empty();
+  }
+
+  /**
+   * Liefert anhand eines Paketnamens die zugehörigen Paketinformationen
+   *
+   * @param packageName Name des Pakets
+   * @return Paketinformationen
+   */
+  public Optional<FhirPackageInfo> findPackageByNameWithoutPrelease(String packageName) {
+    SearchPackageParameters searchPackageParameters =
+        new SearchPackageParameters(
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.of(false),
+            Optional.empty(),
+            Optional.empty(),
+            Optional.empty());
+
+    Query query = CatalogParameterQueryGenerator.prepareQuery(searchPackageParameters);
+
+    var resultSetMap =
+        CatalogSearchHelper.processQueryAndReturnPackageNameList(query, indexSearcher);
+
+    Optional<FhirPackageInfo> packageInfo = Optional.empty();
+    for (var entries : resultSetMap.entrySet()) {
+      if (entries.getKey().equals(packageName)) {
+        packageInfo = findPackageByName(packageName);
+        List<String> versionList = entries.getValue().getPackageVersions();
+        packageInfo =
+            packageInfo.map(info -> {
+              ConcurrentHashMap<String, FhirPackageVersionInfo> filteredVersions =
+                  info.getVersions().entrySet().stream()
+                      .filter(entry -> versionList.contains(entry.getKey()))
+                      .collect(
+                          Collectors.toConcurrentMap(
+                              Map.Entry::getKey,
+                              Map.Entry::getValue,
+                              (a, b) -> a,
+                              ConcurrentHashMap::new));
+
+              return new FhirPackageInfo(
+                  info.getId(),
+                  info.getName(),
+                  info.getDescription(),
+                  filteredVersions,
+                  info.getDistTags());
+            });
+      }
+    }
+
+    return packageInfo;
   }
 
   /**
@@ -596,36 +656,32 @@ public class LuceneBackedPackageRepository {
     return packageInfoIndex.values().stream()
         .flatMap(packageInfo -> packageInfo.getVersions().values().stream())
         // Filter out non-visible versions and log protected ones that should not be published
-        .filter(
-            versionInfo -> {
-              // Skip versions that aren't visible
-              if (versionInfo.getAnnotations() == null
-                  || !versionInfo.getAnnotations().getVisibility()) {
-                log.warn("Skipping non-visible package version: {}", versionInfo.getName());
-                return false;
-              }
-              // Skip protected packages that are set to be published to HL7
-              if (publishToHl7 != null
-                  && publishToHl7.equals(true)
-                  && versionInfo.getPublishToHl7()
-                  && versionInfo.getProtectedPackage()) {
-                log.warn(
-                    "Skipping protected package version {} that is set to be published to HL7",
-                    versionInfo.getName());
-                return false;
-              }
-              return true;
-            })
+        .filter(versionInfo -> {
+          // Skip versions that aren't visible
+          if (versionInfo.getAnnotations() == null
+              || !versionInfo.getAnnotations().getVisibility()) {
+            log.warn("Skipping non-visible package version: {}", versionInfo.getName());
+            return false;
+          }
+          // Skip protected packages that are set to be published to HL7
+          if (publishToHl7 != null
+              && publishToHl7.equals(true)
+              && versionInfo.getPublishToHl7()
+              && versionInfo.getProtectedPackage()) {
+            log.warn(
+                "Skipping protected package version {} that is set to be published to HL7",
+                versionInfo.getName());
+            return false;
+          }
+          return true;
+        })
         // Check each filter condition
-        .filter(
-            versionInfo ->
-                publisher == null || versionInfo.getAuthor().getName().equalsIgnoreCase(publisher))
-        .filter(
-            versionInfo ->
-                packageName == null || versionInfo.getName().equalsIgnoreCase(packageName))
-        .filter(
-            versionInfo ->
-                keyword == null || versionInfo.getKeywords().contains(keyword.toLowerCase()))
+        .filter(versionInfo ->
+            publisher == null || versionInfo.getAuthor().getName().equalsIgnoreCase(publisher))
+        .filter(versionInfo ->
+            packageName == null || versionInfo.getName().equalsIgnoreCase(packageName))
+        .filter(versionInfo ->
+            keyword == null || versionInfo.getKeywords().contains(keyword.toLowerCase()))
         // Match publishToHl7 value
         .filter(
             versionInfo -> publishToHl7 == null || versionInfo.getPublishToHl7() == publishToHl7)

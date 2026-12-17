@@ -66,13 +66,12 @@ public class ResponseSizeWebFilter implements WebFilter {
 
               return super.writeWith(
                   fluxBody
-                      .map(
-                          dataBuffer -> {
-                            // Berechne die Größe des serialisierten Outputs
-                            responseSize += dataBuffer.readableByteCount();
-                            // Gib den DataBuffer unverändert zurück
-                            return dataBuffer;
-                          })
+                      .map(dataBuffer -> {
+                        // Berechne die Größe des serialisierten Outputs
+                        responseSize += dataBuffer.readableByteCount();
+                        // Gib den DataBuffer unverändert zurück
+                        return dataBuffer;
+                      })
                       .doFinally(
                           signalType -> exchange.getAttributes().put(RESPONSE_SIZE, responseSize)));
             }

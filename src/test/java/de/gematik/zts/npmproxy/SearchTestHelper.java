@@ -25,17 +25,17 @@ import de.gematik.zts.npmproxy.model.SearchPackageParameters;
 import java.util.Optional;
 
 public class SearchTestHelper {
-    public static SearchPackageParameters createEmptySearchPackageParameters() {
-        return new SearchPackageParameters(
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty(),
-                Optional.empty());
-    }
+  public static SearchPackageParameters createEmptySearchPackageParameters() {
+    return new SearchPackageParameters(
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty(),
+        Optional.empty());
+  }
 }

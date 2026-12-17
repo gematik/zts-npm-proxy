@@ -68,12 +68,11 @@ class CatalogParameterQueryGeneratorTest {
         clauses.stream()
             .filter(clause -> clause.occur() == BooleanClause.Occur.MUST)
             .filter(clause -> clause.query() instanceof TermQuery)
-            .filter(
-                clause ->
-                    ((TermQuery) clause.query())
-                        .getTerm()
-                        .field()
-                        .equals(PACKAGE_ISPRERELEASE + SEPARATOR + SUFFIX_STRING))
+            .filter(clause ->
+                ((TermQuery) clause.query())
+                    .getTerm()
+                    .field()
+                    .equals(PACKAGE_ISPRERELEASE + SEPARATOR + SUFFIX_STRING))
             .findFirst()
             .orElse(null);
     assertNotNull(prereleaseClause);
@@ -137,12 +136,11 @@ class CatalogParameterQueryGeneratorTest {
         clauses.stream()
             .filter(clause -> clause.occur() == BooleanClause.Occur.MUST)
             .filter(clause -> clause.query() instanceof TermQuery)
-            .filter(
-                clause ->
-                    ((TermQuery) clause.query())
-                        .getTerm()
-                        .field()
-                        .equals(PACKAGE_ISPRERELEASE + SEPARATOR + SUFFIX_STRING))
+            .filter(clause ->
+                ((TermQuery) clause.query())
+                    .getTerm()
+                    .field()
+                    .equals(PACKAGE_ISPRERELEASE + SEPARATOR + SUFFIX_STRING))
             .findFirst()
             .orElse(null);
     assertNull(prereleaseClause);
@@ -240,12 +238,11 @@ class CatalogParameterQueryGeneratorTest {
         clauses.stream()
             .filter(clause -> clause.occur() == BooleanClause.Occur.MUST)
             .filter(clause -> clause.query() instanceof TermQuery)
-            .filter(
-                clause ->
-                    ((TermQuery) clause.query())
-                        .getTerm()
-                        .field()
-                        .equals(PACKAGE_ISPRERELEASE + SEPARATOR + SUFFIX_STRING))
+            .filter(clause ->
+                ((TermQuery) clause.query())
+                    .getTerm()
+                    .field()
+                    .equals(PACKAGE_ISPRERELEASE + SEPARATOR + SUFFIX_STRING))
             .findFirst()
             .orElse(null);
     assertNotNull(prereleaseClause);
@@ -275,12 +272,11 @@ class CatalogParameterQueryGeneratorTest {
         clauses.stream()
             .filter(clause -> clause.occur() == BooleanClause.Occur.MUST)
             .filter(clause -> clause.query() instanceof TermQuery)
-            .filter(
-                clause ->
-                    ((TermQuery) clause.query())
-                        .getTerm()
-                        .field()
-                        .equals(PACKAGE_PROTECTED + SEPARATOR + SUFFIX_STRING))
+            .filter(clause ->
+                ((TermQuery) clause.query())
+                    .getTerm()
+                    .field()
+                    .equals(PACKAGE_PROTECTED + SEPARATOR + SUFFIX_STRING))
             .findFirst()
             .orElse(null);
     assertNotNull(protectedClause);

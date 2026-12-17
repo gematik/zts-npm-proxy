@@ -61,11 +61,10 @@ class StaticFeedControllerTest {
     // health Methode aufrufen
     Mono<ResponseEntity<Object>> responseMono = staticFeedController.handleGetRssFeedHl7();
     StepVerifier.create(responseMono)
-        .assertNext(
-            response -> {
-              assertEquals(HttpStatusCode.valueOf(200), response.getStatusCode());
-              assertInstanceOf(String.class, response.getBody());
-            })
+        .assertNext(response -> {
+          assertEquals(HttpStatusCode.valueOf(200), response.getStatusCode());
+          assertInstanceOf(String.class, response.getBody());
+        })
         .verifyComplete();
   }
 

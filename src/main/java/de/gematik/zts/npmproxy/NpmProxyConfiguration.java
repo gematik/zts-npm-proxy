@@ -89,7 +89,8 @@ public class NpmProxyConfiguration {
   private String gitlabToken;
 
   // Feature-Flag für die Authentifizierung des Proxys gegenüber einer basicauth NPM-Registry
-  // (im Fall von WIF, können username und password hier und aus den application.properties gelöscht werden)
+  // (im Fall von WIF, können username und password hier und aus den application.properties gelöscht
+  // werden)
   @Value("${feature.flag.use-wif}")
   private boolean useWif;
 

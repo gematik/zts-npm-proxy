@@ -83,9 +83,8 @@ public class CustomOpenApiConfig {
       if (paths != null) {
         paths
             .values()
-            .forEach(
-                pathItem ->
-                    pathItem.readOperations().forEach(operation -> operation.setOperationId(null)));
+            .forEach(pathItem ->
+                pathItem.readOperations().forEach(operation -> operation.setOperationId(null)));
       }
 
       var appVersion =

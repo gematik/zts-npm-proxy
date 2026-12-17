@@ -52,12 +52,11 @@ class RequestSizeWebFilterTest {
           filterExchange
               .getRequest()
               .getBody()
-              .map(
-                  dataBuffer -> {
-                    byte[] bytes = new byte[dataBuffer.readableByteCount()];
-                    dataBuffer.read(bytes);
-                    return new String(bytes);
-                  })
+              .map(dataBuffer -> {
+                byte[] bytes = new byte[dataBuffer.readableByteCount()];
+                dataBuffer.read(bytes);
+                return new String(bytes);
+              })
               .blockFirst();
 
           return Mono.empty();

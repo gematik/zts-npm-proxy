@@ -73,9 +73,25 @@ We would like to thank all parties involved for their constructive and trusted c
 
 ## Getting Started
 
+If you have problems starting the NPM-Proxy, consider using 
+
+```
+--enable-native-access=ALL-UNNAMED
+```
+
+in your VM options. There is a known problem with Netty 4.2 and Java 24+.
+
 ### How The Service Works
 
 Using the proxy service takes place in two steps, aligned with the two functions described above:
+
+#### Endpoints
+
+This section will be revised.
+
+- package/{packageName} with /extendedContent and param prerelease (default false)
+  - with /extendedContent you can get additional information regarding the resources
+  - param prerelease filters all prereleases from the resources
 
 #### Step 1 - Issuing JWT tokens
 

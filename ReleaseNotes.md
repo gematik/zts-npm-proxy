@@ -2,6 +2,16 @@
 
 # Release Notes
 
+## Release 1.12.0 (2026-12)
+
+### added
+
+- Expanded package/{packageName} with /extendedContent for dynamic package distribution
+
+### changed
+
+- Removed token prompt for package/{packageName}/{packageVersion}
+
 ## Release 1.11.0 (2026-11)
 
 ### changed

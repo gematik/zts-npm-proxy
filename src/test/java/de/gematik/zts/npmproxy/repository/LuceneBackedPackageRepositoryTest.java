@@ -83,11 +83,10 @@ class LuceneBackedPackageRepositoryTest {
     // Testverzeichnis löschen
     Files.walk(cacheDir)
         .map(Path::toFile)
-        .forEach(
-            file -> {
-              log.info("Deleting file/folder: {}", file);
-              file.delete();
-            });
+        .forEach(file -> {
+          log.info("Deleting file/folder: {}", file);
+          file.delete();
+        });
   }
 
   /**

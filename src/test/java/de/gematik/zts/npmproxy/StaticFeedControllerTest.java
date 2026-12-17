@@ -24,7 +24,6 @@ package de.gematik.zts.npmproxy;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,11 +44,10 @@ class StaticFeedControllerTest {
     System.out.println("Prepare test packages");
     // Copy test packages to cache directory
     ServiceHelper.copyTestPackage(
-            "testPackages/bfarm.terminologien.test-1.0.0.tgz",
-            System.getProperty("java.io.tmpdir"));
+        "testPackages/bfarm.terminologien.test-1.0.0.tgz", System.getProperty("java.io.tmpdir"));
   }
 
-  @Value(value="${local.server.port}")
+  @Value(value = "${local.server.port}")
   private int port;
 
   private WebTestClient webTestClient;
@@ -62,8 +60,7 @@ class StaticFeedControllerTest {
     log.info("Server running on: {}", endpointUrl);
 
     // set up the webTestClient
-    webTestClient =
-            WebTestClient.bindToServer().baseUrl(endpointUrl).build();
+    webTestClient = WebTestClient.bindToServer().baseUrl(endpointUrl).build();
 
     // Wait until server http response is 200
     ServiceHelper.retryUntilReady(endpointUrl + "/api/health", 10, 5);

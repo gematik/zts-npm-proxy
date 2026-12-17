@@ -24,7 +24,6 @@ package de.gematik.zts.npmproxy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import de.gematik.zts.npmproxy.exceptions.PackageAccessDeniedException;
 import de.gematik.zts.npmproxy.exceptions.ServiceUnavailableException;
 import de.gematik.zts.npmproxy.model.FhirPackageInfo;
 import de.gematik.zts.npmproxy.repository.LuceneBackedPackageRepository;
@@ -46,8 +45,8 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.RequestPath;
 import org.springframework.http.server.reactive.ServerHttpRequest;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -84,7 +83,7 @@ class FhirNpmControllerTest {
     // Ausführen der Methode zum Abrufen der Paketinformationen
     Mono<ResponseEntity<Object>> response =
         fhirNpmController.handleGetPackageInfoRequest(
-            exchange, authentication, "bfarm.terminologies.test");
+            exchange, authentication, "bfarm.terminologies.test", false);
 
     // Prüfen, dass wir eine Response erhalten haben; in unserem Fall muss es sich um eine Exception
     // handeln
@@ -103,11 +102,16 @@ class FhirNpmControllerTest {
 
     // Mock ServerHttpRequest and URI
     ServerHttpRequest request = mock(ServerHttpRequest.class);
+    RequestPath requestPath = mock(RequestPath.class);
+    when(exchange.getRequest()).thenReturn(request);
+    when(request.getPath()).thenReturn(requestPath);
+    when(requestPath.value()).thenReturn("package/" + packageName);
     when(request.getURI()).thenReturn(URI.create("/test/" + packageName));
     when(exchange.getRequest()).thenReturn(request);
+
     // Ausführen der Methode zum Abrufen der Paketinformationen
     Mono<ResponseEntity<Object>> response =
-        fhirNpmController.handleGetPackageInfoRequest(exchange, authentication, packageName);
+        fhirNpmController.handleGetPackageInfoRequest(exchange, authentication, packageName, false);
 
     // Prüfen, dass wir eine Response erhalten haben; in unserem Fall muss es sich um eine
     // NoResourceFoundException handeln
@@ -131,9 +135,17 @@ class FhirNpmControllerTest {
     // Nutzernamen im Authentication-Objekt setzen
     when(authentication.getName()).thenReturn(user);
 
+    // Mock ServerHttpRequest and URI
+    ServerHttpRequest request = mock(ServerHttpRequest.class);
+    RequestPath requestPath = mock(RequestPath.class);
+
+    when(exchange.getRequest()).thenReturn(request);
+    when(request.getPath()).thenReturn(requestPath);
+    when(requestPath.value()).thenReturn("package/" + packageName);
+
     // Ausführen der Methode zum Abrufen der Paketinformationen
     Mono<ResponseEntity<Object>> response =
-        fhirNpmController.handleGetPackageInfoRequest(exchange, authentication, packageName);
+        fhirNpmController.handleGetPackageInfoRequest(exchange, authentication, packageName, true);
 
     assertNotNull(response);
     ResponseEntity<Object> entity = response.block();
@@ -162,53 +174,6 @@ class FhirNpmControllerTest {
 
     assertThrows(
         ServiceUnavailableException.class,
-        () ->
-            fhirNpmController.handleGetPackageVersionRequest(
-                exchange, authentication, packageName, packageVersion));
-  }
-
-  @Test
-  void testHandleGetPackageVersionRequest_ProtectedPackage_Unauthenticated() {
-
-    String packageName = "bfarm.terminologien.test";
-    String packageVersion = "1.0.0";
-
-    // Sicherstellen, dass das Repository als initialisiert gilt
-    when(packageRepository.isInitialUpdateSucceeded()).thenReturn(true);
-
-    // Sicherstellen, dass der Nutzer nicht authentifiziert ist
-    when(authentication.getName()).thenReturn("anonymous");
-    when(authentication.isAuthenticated()).thenReturn(false);
-
-    // Sicherstellen, dass das Paket geschützt ist
-    when(packageRepository.isPackageVersionProtected(packageName, packageVersion)).thenReturn(true);
-
-    assertThrows(
-        AuthenticationCredentialsNotFoundException.class,
-        () ->
-            fhirNpmController.handleGetPackageVersionRequest(
-                exchange, authentication, packageName, packageVersion));
-  }
-
-  @Test
-  void testHandleGetPackageVersionRequest_ProtectedPackage_Authenticated_Unauthorized() {
-
-    String packageName = "bfarm.terminologien.test";
-    String packageVersion = "1.0.0";
-
-    // Sicherstellen, dass das Repository als initialisiert gilt
-    when(packageRepository.isInitialUpdateSucceeded()).thenReturn(true);
-
-    // Sicherstellen, dass das Paket geschützt ist
-    when(packageRepository.isPackageVersionProtected(packageName, packageVersion)).thenReturn(true);
-
-    // Sicherstellen, dass der Nutzer authentifiziert ist, aber nicht die notwendigen Rechte hat
-    when(authentication.getName()).thenReturn(UUID.randomUUID().toString());
-    when(authentication.isAuthenticated()).thenReturn(true);
-    when(authentication.getAuthorities()).thenReturn(Collections.emptySet());
-
-    assertThrows(
-        PackageAccessDeniedException.class,
         () ->
             fhirNpmController.handleGetPackageVersionRequest(
                 exchange, authentication, packageName, packageVersion));
@@ -282,18 +247,14 @@ class FhirNpmControllerTest {
     assertEquals(
         "attachment; filename=\"" + packageName + "-" + packageVersion + ".tar.gz\"",
         response.getHeaders().getContentDisposition().toString());
-    assertEquals(
-        CacheControl.maxAge(3600, TimeUnit.SECONDS).cachePublic().getHeaderValue(),
-        response.getHeaders().getCacheControl());
 
     byte[] responseBytes = new byte[1024]; // Größe entsprechend anpassen
 
     response
         .getBody()
-        .doOnNext(
-            buffer -> {
-              buffer.read(responseBytes);
-            })
+        .doOnNext(buffer -> {
+          buffer.read(responseBytes);
+        })
         .doOnComplete(() -> assertArrayEquals(randomBytes, responseBytes))
         .subscribe();
 
@@ -341,18 +302,14 @@ class FhirNpmControllerTest {
     assertEquals(
         "attachment; filename=\"" + packageName + "-" + packageVersion + ".tar.gz\"",
         response.getHeaders().getContentDisposition().toString());
-    assertEquals(
-        CacheControl.maxAge(3600, TimeUnit.SECONDS).cachePrivate().getHeaderValue(),
-        response.getHeaders().getCacheControl());
 
     byte[] responseBytes = new byte[1024]; // Größe entsprechend anpassen
 
     response
         .getBody()
-        .doOnNext(
-            buffer -> {
-              buffer.read(responseBytes);
-            })
+        .doOnNext(buffer -> {
+          buffer.read(responseBytes);
+        })
         .doOnComplete(() -> assertArrayEquals(randomBytes, responseBytes))
         .subscribe();
 

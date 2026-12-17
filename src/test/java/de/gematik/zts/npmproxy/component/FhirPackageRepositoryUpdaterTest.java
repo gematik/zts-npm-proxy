@@ -150,12 +150,11 @@ class FhirPackageRepositoryUpdaterTest {
     // wait until the repository indexPackageFile method is called
     await()
         .atMost(5, TimeUnit.SECONDS)
-        .untilAsserted(
-            () -> {
-              verify(repository)
-                  .indexPackageFile(
-                      eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")), any(), isNull());
-            });
+        .untilAsserted(() -> {
+          verify(repository)
+              .indexPackageFile(
+                  eq(Path.of("/tmp/bfarm.terminologien.test-1.0.0.tgz")), any(), isNull());
+        });
 
     verify(repository).isInitialized();
   }

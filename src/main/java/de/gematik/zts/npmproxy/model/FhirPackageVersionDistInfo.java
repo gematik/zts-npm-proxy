@@ -39,13 +39,15 @@ import lombok.NoArgsConstructor;
 @Schema(description = "Distribution information for a FHIR package version")
 public class FhirPackageVersionDistInfo {
 
-    @JsonProperty("shasum")
-    @Schema(description = "SHA sum for the package", example = "5c434ccb98d960dc95a405dcd27549498d74706a")
-    private String shasum;
+  @JsonProperty("shasum")
+  @Schema(
+      description = "SHA sum for the package",
+      example = "5c434ccb98d960dc95a405dcd27549498d74706a")
+  private String shasum;
 
-    @JsonProperty("tarball")
-    @Schema(
-            description = "Url to the tarball of the package",
-            example = "https://terminologien.bfarm.de/packages/bfarm.terminologien.ops/2025.0.0")
-    private String tarball;
+  @JsonProperty("tarball")
+  @Schema(
+      description = "Url to the tarball of the package",
+      example = "https://terminologien.bfarm.de/packages/bfarm.terminologien.ops/2025.0.0")
+  private String tarball;
 }

@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 class FhirPackageHelperTest {
 
   @Test
-  void testCheckFhirVersion_ValidR4()  {
+  void testCheckFhirVersion_ValidR4() {
     List<String> fhirVersions = List.of("4.0.1");
     String result = FhirPackageHelper.checkFhirVersion(fhirVersions);
     assertEquals("R4", result);
@@ -42,7 +42,7 @@ class FhirPackageHelperTest {
     List<String> fhirVersions = List.of("4.3.0");
     Exception exception =
         assertThrows(
-                FhirVersionException.class,
+            FhirVersionException.class,
             () -> {
               FhirPackageHelper.checkFhirVersion(fhirVersions);
             });
@@ -54,7 +54,7 @@ class FhirPackageHelperTest {
     List<String> fhirVersions = List.of("4.0.1", "4.3.0");
     Exception exception =
         assertThrows(
-                FhirVersionException.class,
+            FhirVersionException.class,
             () -> {
               FhirPackageHelper.checkFhirVersion(fhirVersions);
             });
@@ -66,7 +66,7 @@ class FhirPackageHelperTest {
     List<String> fhirVersions = Collections.singletonList("1.0.0");
     Exception exception =
         assertThrows(
-                FhirVersionException.class,
+            FhirVersionException.class,
             () -> {
               FhirPackageHelper.checkFhirVersion(fhirVersions);
             });
@@ -78,7 +78,7 @@ class FhirPackageHelperTest {
     List<String> fhirVersions = List.of("3.0.2");
     Exception exception =
         assertThrows(
-                FhirVersionException.class,
+            FhirVersionException.class,
             () -> {
               FhirPackageHelper.checkFhirVersion(fhirVersions);
             });

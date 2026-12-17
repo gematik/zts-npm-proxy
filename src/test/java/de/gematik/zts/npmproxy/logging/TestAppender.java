@@ -38,9 +38,8 @@ public class TestAppender extends AppenderBase<ILoggingEvent> {
 
   public boolean contains(String message, Level level) {
     return events.stream()
-        .anyMatch(
-            event ->
-                event.getLevel().equals(level) && event.getFormattedMessage().contains(message));
+        .anyMatch(event ->
+            event.getLevel().equals(level) && event.getFormattedMessage().contains(message));
   }
 
   public void clear() {

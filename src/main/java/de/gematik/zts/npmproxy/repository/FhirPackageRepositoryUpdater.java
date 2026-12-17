@@ -31,7 +31,6 @@ import de.gematik.zts.npmproxy.exceptions.RepositoryUpdaterException;
 import de.gematik.zts.npmproxy.model.FhirPackageArtifactRegistryAnnotations;
 import de.gematik.zts.npmproxy.model.FhirPackageInfo;
 import de.gematik.zts.npmproxy.model.FhirPackageVersionInfo;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
@@ -60,7 +59,7 @@ import reactor.core.publisher.Mono;
 public class FhirPackageRepositoryUpdater {
 
   private static final String GCLOUD_CREDENTIAL_SCOPE =
-          "https://www.googleapis.com/auth/cloud-platform";
+      "https://www.googleapis.com/auth/cloud-platform";
 
   private final NpmProxyConfiguration properties;
   private final LuceneBackedPackageRepository repository;
@@ -293,19 +292,20 @@ public class FhirPackageRepositoryUpdater {
       try {
         if (credentials == null) {
           credentials =
-                  GoogleCredentials.getApplicationDefault()
-                          .createScoped(List.of(GCLOUD_CREDENTIAL_SCOPE));
+              GoogleCredentials.getApplicationDefault()
+                  .createScoped(List.of(GCLOUD_CREDENTIAL_SCOPE));
         }
 
-        // da wir hier keinen Google Client nutzen wie in ArtifactRegistryConnector, und das token selber auslesen,
+        // da wir hier keinen Google Client nutzen wie in ArtifactRegistryConnector, und das token
+        // selber auslesen,
         // müssen wir es eventuell refreshen
         credentials.refreshIfExpired();
 
         return "Basic "
-                + Base64.getEncoder()
+            + Base64.getEncoder()
                 .encodeToString(
-                        ("oauth2accesstoken:" + credentials.getAccessToken().getTokenValue())
-                                .getBytes(StandardCharsets.UTF_8));
+                    ("oauth2accesstoken:" + credentials.getAccessToken().getTokenValue())
+                        .getBytes(StandardCharsets.UTF_8));
 
       } catch (IOException e) {
         throw new NpmProxyException("Credentials konnten nicht geladen werden: " + e.getMessage());
@@ -313,10 +313,10 @@ public class FhirPackageRepositoryUpdater {
     }
 
     return "Basic "
-            + Base64.getEncoder()
+        + Base64.getEncoder()
             .encodeToString(
-                    (properties.getUsername() + ":" + properties.getPassword())
-                            .getBytes(StandardCharsets.UTF_8));
+                (properties.getUsername() + ":" + properties.getPassword())
+                    .getBytes(StandardCharsets.UTF_8));
   }
 
   /**
@@ -381,30 +381,29 @@ public class FhirPackageRepositoryUpdater {
    */
   private Mono<ClientResponse> handleRedirects(ClientRequest request, ExchangeFunction next) {
     return next.exchange(request)
-        .flatMap(
-            response -> {
-              // Prüfen, ob der Status ein Redirect ist (3xx)
-              if (response.statusCode().is3xxRedirection()) {
-                log.debug("STATUS: {}", response.statusCode().value());
+        .flatMap(response -> {
+          // Prüfen, ob der Status ein Redirect ist (3xx)
+          if (response.statusCode().is3xxRedirection()) {
+            log.debug("STATUS: {}", response.statusCode().value());
 
-                URI redirectUri = response.headers().asHttpHeaders().getLocation();
+            URI redirectUri = response.headers().asHttpHeaders().getLocation();
 
-                if (redirectUri != null && !redirectUri.isAbsolute()) {
-                  redirectUri = request.url().resolve(redirectUri);
-                }
-                log.debug("REDIRECT_TO: {}", redirectUri);
+            if (redirectUri != null && !redirectUri.isAbsolute()) {
+              redirectUri = request.url().resolve(redirectUri);
+            }
+            log.debug("REDIRECT_TO: {}", redirectUri);
 
-                if (redirectUri != null) {
-                  // Erstellt eine neue Anfrage zur Redirection-URL und übernimmt dabei alle
-                  // Header aus dem ursprünglichen Request
-                  ClientRequest newRequest =
-                      ClientRequest.create(request.method(), redirectUri)
-                          .headers(headers -> headers.addAll(request.headers()))
-                          .build();
-                  return next.exchange(newRequest);
-                }
-              }
-              return Mono.just(response);
-            });
+            if (redirectUri != null) {
+              // Erstellt eine neue Anfrage zur Redirection-URL und übernimmt dabei alle
+              // Header aus dem ursprünglichen Request
+              ClientRequest newRequest =
+                  ClientRequest.create(request.method(), redirectUri)
+                      .headers(headers -> headers.addAll(request.headers()))
+                      .build();
+              return next.exchange(newRequest);
+            }
+          }
+          return Mono.just(response);
+        });
   }
 }

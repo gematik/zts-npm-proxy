@@ -40,19 +40,22 @@ public class FhirPackageBaseInfo {
   @JsonProperty("keywords")
   @Schema(description = "Package keywords", example = "ops")
   List<String> keywords;
+
   @JsonProperty("name")
   @Schema(description = "Package name", example = "bfarm.terminologien.ops")
   private String name;
+
   @JsonProperty("description")
   @Schema(
       description = "Package description",
       example =
           "Das Package enthält das Systematische Verzeichnis des Operationen- und Prozedurenschlüssels (OPS) im FHIR-Format...")
   private String description;
+
   @JsonProperty("packageVersions")
-  @Schema(
-          description = "Package versions that match the search criteria")
+  @Schema(description = "Package versions that match the search criteria")
   private List<String> packageVersions;
+
   @JsonProperty("fhirVersion")
   @Schema(description = "Package FHIR version", example = "R4")
   private String fhirVersion;

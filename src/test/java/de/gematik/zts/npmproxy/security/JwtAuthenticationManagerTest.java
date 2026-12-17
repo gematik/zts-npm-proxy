@@ -58,11 +58,10 @@ class JwtAuthenticationManagerTest {
     Mono<Authentication> result = jwtAuthenticationManager.authenticate(jwtAuth);
 
     StepVerifier.create(result)
-        .assertNext(
-            auth -> {
-              assertTrue(auth.isAuthenticated());
-              assertEquals(token, ((JwtAuthenticationToken) auth).getToken());
-            })
+        .assertNext(auth -> {
+          assertTrue(auth.isAuthenticated());
+          assertEquals(token, ((JwtAuthenticationToken) auth).getToken());
+        })
         .verifyComplete();
   }
 
@@ -92,10 +91,9 @@ class JwtAuthenticationManagerTest {
 
     // Ergebnisse prüfen
     StepVerifier.create(result)
-        .assertNext(
-            auth -> {
-              assertFalse(auth.isAuthenticated());
-            })
+        .assertNext(auth -> {
+          assertFalse(auth.isAuthenticated());
+        })
         .verifyComplete();
   }
 

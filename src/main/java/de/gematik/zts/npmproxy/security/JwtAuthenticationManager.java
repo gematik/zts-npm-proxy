@@ -40,33 +40,32 @@ class JwtAuthenticationManager implements ReactiveAuthenticationManager {
   @Override
   public Mono<Authentication> authenticate(Authentication authentication) {
 
-    return Mono.create(
-        sink -> {
-          if (authentication instanceof JwtAuthenticationToken jwtAuth) {
+    return Mono.create(sink -> {
+      if (authentication instanceof JwtAuthenticationToken jwtAuth) {
 
-            // Überprüfen, ob überhaupt ein Token enthalten ist
-            if (StringUtils.isNoneEmpty(jwtAuth.getToken())) {
+        // Überprüfen, ob überhaupt ein Token enthalten ist
+        if (StringUtils.isNoneEmpty(jwtAuth.getToken())) {
 
-              // Da wir anscheinend ein Token haben, überprüfen der Tokenvalidität
-              if (jwtService.isTokenValid(jwtAuth.getToken())) {
-                // Das Token scheint gültig zu sein. Wir setzen den Kontext auf "authenticated"
-                sink.success(jwtAuth.withAuthenticated(true));
-              } else {
-                log.warn("Token is invalid.");
-                // Das Token ist ungültig und das teilen wir dem Nutzer auch mit. Anders als beim
-                // fehlenden Token brechen wir hier jedoch die weitere Verarbeitung ab
-                sink.error(new JwtAuthenticationException("Invalid Token."));
-              }
-            } else {
-              // Wir haben keinen Token. Da es aber auch Anwendungsfälle gibt, in denen ein
-              // unauthentisierter Zugriff möglich ist, setzen wir den Kontext entsprechend auf "not
-              // authenticated"
-              sink.success(jwtAuth.withAuthenticated(false));
-            }
+          // Da wir anscheinend ein Token haben, überprüfen der Tokenvalidität
+          if (jwtService.isTokenValid(jwtAuth.getToken())) {
+            // Das Token scheint gültig zu sein. Wir setzen den Kontext auf "authenticated"
+            sink.success(jwtAuth.withAuthenticated(true));
           } else {
-            log.warn("Authentication is not of type JwtAuthenticationToken.");
-            sink.error(new JwtAuthenticationException("Error during authentication."));
+            log.warn("Token is invalid.");
+            // Das Token ist ungültig und das teilen wir dem Nutzer auch mit. Anders als beim
+            // fehlenden Token brechen wir hier jedoch die weitere Verarbeitung ab
+            sink.error(new JwtAuthenticationException("Invalid Token."));
           }
-        });
+        } else {
+          // Wir haben keinen Token. Da es aber auch Anwendungsfälle gibt, in denen ein
+          // unauthentisierter Zugriff möglich ist, setzen wir den Kontext entsprechend auf "not
+          // authenticated"
+          sink.success(jwtAuth.withAuthenticated(false));
+        }
+      } else {
+        log.warn("Authentication is not of type JwtAuthenticationToken.");
+        sink.error(new JwtAuthenticationException("Error during authentication."));
+      }
+    });
   }
 }

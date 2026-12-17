@@ -140,10 +140,9 @@ class NpmProxyLuceneDocumentTest {
     String paramName = "testParam";
     String paramValue = null;
 
-    assertThatThrownBy(
-            () ->
-                document.addStringFieldToDocument(
-                    paramName, paramValue, org.apache.lucene.document.Field.Store.YES))
+    assertThatThrownBy(() ->
+            document.addStringFieldToDocument(
+                paramName, paramValue, org.apache.lucene.document.Field.Store.YES))
         .as("Method should throw NullPointerException if paramValue is null")
         .isInstanceOf(NullPointerException.class)
         .hasMessageContaining("paramValue is marked non-null but is null");
@@ -456,10 +455,8 @@ class NpmProxyLuceneDocumentTest {
     FhirPackageArtifactRegistryAnnotations fhirPackageArtifactRegistryAnnotations = null;
     Document existingDocument = createValidDocument();
     // Act & Assert
-    assertThatThrownBy(
-            () ->
-                new NpmProxyLuceneDocument(
-                    existingDocument, fhirPackageArtifactRegistryAnnotations))
+    assertThatThrownBy(() ->
+            new NpmProxyLuceneDocument(existingDocument, fhirPackageArtifactRegistryAnnotations))
         .as(
             "Constructor should throw NullPointerException if fhirPackageArtifactRegistryAnnotations is null")
         .isInstanceOf(NullPointerException.class)
